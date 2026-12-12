@@ -1,0 +1,949 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Brew Dial</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat:wght@500;600&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a horizontal brew bench. Left: now brewing. Centre: bag and tasting-note illustrations. Right: scrolling shelf of all 28 coffees. Brand guide underneath. One committed look, a cream paper brand sheet with falu red. */
+:root{
+  --falu:#7E2A1C;
+  --falu-deep:#5A1D12;
+  --cream:#F6EEDC;
+  --paper:#FBF6E9;
+  --kraft:#C9B48A;
+  --roast:#3B1710;
+  --sage:#3F5B4A;
+  --amber:#D8892B;
+  --muted:#6B4A3A;
+  --hand:'Caveat','Segoe Print','Bradley Hand',cursive;
+  --display:'Alfa Slab One',Georgia,'Times New Roman',serif;
+  --mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--roast);font:15px/1.5 var(--sans);padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--falu);padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo h1{margin:0;font:400 32px/1 var(--display);color:var(--falu)}
+.logo p{margin:4px 0 0;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mast .meta{font:400 12px/1.6 var(--mono);color:var(--muted);text-align:right}
+
+.mid{display:flex;flex-direction:column;gap:20px;min-width:0}
+.tcols{display:block}
+.tcol{padding:14px 16px;min-width:0}
+.tcol+.tcol{border-left:1px dashed var(--kraft)}
+@media (max-width:640px){.tcols{grid-template-columns:minmax(0,1fr)}.tcol+.tcol{border-left:0;border-top:1px dashed var(--kraft)}}
+.stage{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr) minmax(300px,370px);gap:20px;align-items:start}
+@media (max-width:1060px){.stage{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:2px solid var(--falu);border-radius:4px;overflow:hidden;min-width:0}
+.band{background:var(--falu);color:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.sec{padding:14px 16px;border-top:1px dashed var(--kraft)}
+.lab{margin:0 0 8px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--falu)}
+.stamp{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border:1.5px solid currentColor;border-radius:3px;white-space:nowrap;display:inline-block}
+.stamp.tried{color:var(--falu)}
+.stamp.predicted{color:var(--sage);border-style:dashed}
+.stamp.unknown{color:var(--muted);border-style:dotted}
+.band .stamp{color:var(--cream)}
+
+.cn{padding:14px 16px 16px}
+.cn h2{margin:0;font:400 27px/1.1 var(--display);color:var(--falu);text-wrap:balance}
+.cn .r{margin:6px 0 0;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cn .o{margin:2px 0 0;font-size:14px}
+.patchRow{display:flex;flex-wrap:wrap;gap:16px;padding:4px 2px 2px}
+.patchCard{display:flex;flex-direction:column;align-items:center;width:108px;text-align:center}
+.patch{width:108px;height:108px;display:block}
+.pcap{margin:6px 0 0;line-height:1.25}
+.pcap .po{display:block;font:500 9.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pcap .pn{display:block;font-size:12.5px;font-weight:600;color:var(--falu)}
+.pnone{font-size:13px;color:var(--muted);margin:0;padding:4px 2px}
+.cn .aim{margin:10px 0 0;font-size:14px;color:var(--muted)}
+
+.roasts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rb{background:var(--cream);border:1.5px solid var(--kraft);border-radius:4px;padding:8px 2px 6px;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto}
+.rb svg{width:26px;height:26px}
+.rb[aria-pressed="true"]{background:var(--falu);color:var(--cream);border-color:var(--falu)}
+.rline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.rline button{background:none;border:0;padding:0;color:var(--falu);text-decoration:underline;font-size:12.5px}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sb{background:var(--cream);border:1.5px solid var(--kraft);border-radius:4px;padding:8px 4px;font-size:14px;line-height:1.3;height:auto}
+.sb small{display:block;font:400 11px var(--mono);color:var(--falu)}
+.sb[aria-pressed="true"]{background:var(--falu);color:var(--cream);border-color:var(--falu)}
+.sb[aria-pressed="true"] small{color:#E9D5B0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cell{background:var(--cream);border:1.5px solid var(--kraft);border-radius:4px;padding:8px 10px;min-width:0}
+.cell p{margin:0}
+.cell .k{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--falu)}
+.cell .v{font:400 25px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.cell .s{font-size:12px;color:var(--muted)}
+.scale{position:relative;height:8px;background:var(--kraft);border-radius:2px;margin:14px 6px 4px}
+.scale i{position:absolute;top:-3px;width:2px;height:14px;background:var(--falu-deep);opacity:.35}
+.scale b{position:absolute;top:-8px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid var(--falu);transform:translateX(-7px)}
+.tk{display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--muted);margin:0 2px}
+.tm{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring .clock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 22px var(--display);font-variant-numeric:tabular-nums}
+.go{background:var(--falu);color:var(--cream);border:2px solid var(--falu);border-radius:4px;padding:9px 16px;font-weight:600;height:auto}
+.go:hover{background:var(--falu-deep)}
+.msg{margin:6px 0 0;font-size:13px;color:var(--falu);min-height:20px}
+.fix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12px;line-height:1.35}
+.fix div{border-top:2px solid var(--falu);padding-top:6px}
+.fix b{display:block;font-weight:600;color:var(--falu)}
+.meth{margin:0;padding:0;list-style:none;counter-reset:m;font-size:13px;line-height:1.4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+@media (max-width:640px){.meth{grid-template-columns:minmax(0,1fr)}}
+.meth li{counter-increment:m;position:relative;padding-left:30px;min-height:20px}
+.meth li::before{content:counter(m);position:absolute;left:0;top:0;font:400 12px var(--display);color:var(--cream);background:var(--falu);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}
+.snd{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.snd button{background:var(--cream);border:1.5px solid var(--kraft);border-radius:999px;padding:3px 11px;font:500 11.5px var(--mono);letter-spacing:.03em;height:auto}
+.snd{row-gap:6px}
+.snd button[aria-pressed="true"]{background:var(--falu);border-color:var(--falu);color:var(--cream)}
+.gband{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:2px 0 6px}
+.gband i{display:block;height:16px;border-radius:2px;background:#D9C6A0}
+.gband i.on{background:var(--falu);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--falu)}
+.gcap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font:400 10px/1.2 var(--mono);color:var(--muted);text-align:center}
+.gcap span{overflow-wrap:anywhere}
+.gtxt{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+.addc{border:1.5px dashed var(--kraft);border-radius:10px;margin:0 0 12px;background:var(--paper)}
+.addc summary{cursor:pointer;list-style:none;padding:9px 13px;font:600 12.5px var(--mono);letter-spacing:.03em;color:var(--falu);display:flex;align-items:center;gap:6px}
+.addc summary::-webkit-details-marker{display:none}
+.addc summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.addc[open] summary::before{transform:rotate(45deg)}
+.addcBody{padding:0 13px 13px}
+.addcHelp{margin:0 0 9px;font-size:11.5px;color:var(--muted);line-height:1.4}
+.addcRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.addcPick{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border:1.5px solid var(--kraft);border-radius:999px;padding:5px 13px;font:500 11.5px var(--mono);cursor:pointer}
+.addc textarea{width:100%;box-sizing:border-box;resize:vertical;border:1.5px solid var(--kraft);border-radius:8px;padding:7px 9px;font:400 12.5px var(--body);background:var(--cream);color:var(--roast)}
+#addcSave{background:var(--falu);color:var(--cream);border:none;border-radius:999px;padding:6px 15px;font:600 11.5px var(--mono);cursor:pointer}
+#addcSave:disabled{opacity:.45;cursor:default}
+.addcMsg{font-size:11px;color:var(--muted)}
+.addcThumb{width:34px;height:40px;object-fit:contain;background:var(--cream);border-radius:4px;border:1px solid var(--kraft)}
+.addcItem{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px dashed var(--kraft)}
+.addcItem p{margin:0;font-size:11.5px;color:var(--roast);flex:1;min-width:0;overflow-wrap:anywhere}
+.addcItem button{background:none;border:1px solid var(--kraft);border-radius:999px;width:22px;height:22px;line-height:1;color:var(--falu);cursor:pointer;flex:0 0 auto}
+.addcEmpty{font-size:11.5px;color:var(--muted);padding-top:7px}
+.gtxt b{color:var(--roast);font-weight:600}
+
+.bench .band .tagline{font:400 12px var(--mono);letter-spacing:.04em;text-align:right;min-width:0}
+.art{position:relative;padding:20px 16px 8px;background:var(--cream)}
+.art .pat{position:absolute;inset:0;width:100%;height:100%}
+.bag{position:relative;max-width:340px;margin:0 auto}
+.bag svg{display:block;width:100%;height:auto;overflow:visible}
+.t-d{font-family:var(--display)}
+.t-m{font-family:var(--mono)}
+.t-s{font-family:var(--sans)}
+.steam{fill:none;stroke:var(--falu);stroke-width:3;stroke-linecap:round;opacity:.35}
+@media (prefers-reduced-motion:no-preference){.steam{animation:rise 3.6s ease-in-out infinite alternate}.steam:nth-child(2){animation-delay:.6s}.steam:nth-child(3){animation-delay:1.2s}}
+@keyframes rise{from{transform:translateY(4px);opacity:.15}to{transform:translateY(-4px);opacity:.4}}
+.seg{position:relative;display:flex;justify-content:flex-end;margin:0 0 12px}
+.seg div{display:inline-flex;border:1.5px solid var(--falu);border-radius:4px;overflow:hidden;background:var(--paper)}
+.seg button{background:transparent;border:0;border-radius:0;padding:5px 12px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;height:auto}
+.seg button[aria-pressed="true"]{background:var(--falu);color:var(--cream)}
+.photo{display:block;width:100%;max-width:400px;aspect-ratio:520/600;object-fit:contain;margin:0 auto;filter:drop-shadow(0 10px 8px rgba(59,23,16,.22))}
+.row .th{width:30px;height:36px;object-fit:contain;display:block}
+.cap{position:relative;margin:6px 0 0;text-align:center;font:400 11px var(--mono);color:var(--muted)}
+.notes-h{position:relative;padding:14px 16px 0;background:var(--cream);margin:0}
+.notes{position:relative;background:#FFFEFA;margin:8px 16px 18px;padding:18px 14px 14px 38px;border:1px solid var(--kraft);border-radius:3px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 8px;box-shadow:0 2px 0 rgba(59,23,16,.10)}
+.notes::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:16px;background:radial-gradient(circle at 8px 8px,#7C838A 0 3px,#FFFEFA 3.4px 5.5px,transparent 6px) 0 0/16px 22px repeat-y}
+.note{min-width:0;text-align:center}
+.note svg{width:92px;height:92px;display:block;margin:0 auto 2px;overflow:visible}
+.note span{display:block;font:600 22px/1.05 var(--hand);color:var(--roast);overflow-wrap:anywhere}
+.nonote{position:relative;background:var(--cream);padding:12px 16px 20px;margin:0;color:var(--muted);font-size:14px}
+
+.controls{padding:12px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px dashed var(--kraft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--cream);border:1.5px solid var(--kraft);border-radius:999px;padding:3px 11px;font:500 11.5px var(--mono);letter-spacing:.03em;height:auto}
+.chip[aria-pressed="true"]{background:var(--falu);border-color:var(--falu);color:var(--cream)}
+.q{width:100%;background:var(--cream);border:1.5px solid var(--kraft);border-radius:4px;padding:7px 10px;font-size:14px}
+.list{max-height:min(76vh,760px);overflow-y:auto;scrollbar-color:var(--falu) var(--cream);overscroll-behavior:contain}
+@media (max-width:1060px){.list{max-height:60vh}}
+@media (min-width:1061px){
+ .stage{align-items:stretch}
+ .stage>.panel:last-child{display:flex;flex-direction:column}
+ .stage>.panel:last-child .list{flex:1 1 0;min-height:320px;max-height:none}
+ .mid>.tips{flex:1 1 auto}
+}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #E6D9B8;padding:9px 14px;border-radius:0;height:auto}
+.row:hover{background:var(--cream)}
+.row[aria-pressed="true"]{background:#EFE0C0;box-shadow:inset 5px 0 0 var(--falu)}
+.row svg{width:30px;height:36px;display:block}
+.row .n{display:block;font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.row .m{display:block;font-size:12px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.row .no{font:400 10.5px var(--mono);color:var(--falu);letter-spacing:.06em}
+.empty{padding:20px 16px;color:var(--muted);font-size:14px}
+
+.guide .gh{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0}
+.guide .gc{padding:14px 16px;border-top:1px dashed var(--kraft);min-width:0}
+.guide .gc:first-child{border-top:0}
+.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sw div{font:400 11px/1.35 var(--mono);color:var(--muted)}
+.sw i{display:block;height:34px;border-radius:3px;border:1px solid rgba(59,23,16,.25);margin-bottom:4px}
+.ty p{margin:0 0 8px}
+.ty .a{font:400 22px/1.15 var(--display);color:var(--falu)}
+.ty .b{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.ty .c{font-size:14px}
+.ty .h{font:600 24px/1.1 var(--hand);color:var(--roast)}
+.ty small{display:block;font:400 11px var(--mono);color:var(--muted)}
+.scalerow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font:400 10.5px/1.35 var(--mono);color:var(--muted)}
+.scalerow svg{width:24px;height:24px;display:block;margin:0 auto 2px}
+.scalerow b{display:block;color:var(--roast);font-weight:500}
+.leg{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.leg div{display:flex;align-items:center;gap:10px}
+.leg svg{width:22px;height:26px;flex:none}
+.gnote{margin:10px 0 0;font-size:12px;color:var(--muted)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="pencil" filterUnits="userSpaceOnUse" x="-18" y="-18" width="100" height="100" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75 0.05" numOctaves="2" seed="7" result="st"/>
+      <feColorMatrix in="st" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.05  0 0 0 0 0.14  3.4 0 0 0 -1.35" result="strokes"/>
+      <feColorMatrix in="wob" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -2 -2 -2 0 4.6" result="darkMask"/>
+      <feComposite in="strokes" in2="wob" operator="in" result="hatch0"/>
+      <feComposite in="hatch0" in2="darkMask" operator="in" result="hatch"/>
+      <feComponentTransfer in="hatch" result="hatch2"><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="3" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  5 0 0 0 -2.9" result="tooth"/>
+      <feComposite in="tooth" in2="wob" operator="in" result="toothIn"/>
+      <feComponentTransfer in="toothIn" result="tooth2"><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+      <feMorphology in="wob" operator="erode" radius="1.3" result="er"/>
+      <feComposite in="wob" in2="er" operator="out" result="rimA"/>
+      <feColorMatrix in="rimA" type="matrix" values="0.42 0 0 0 0  0 0.36 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="rim"/>
+      <feMerge><feMergeNode in="wob"/><feMergeNode in="hatch2"/><feMergeNode in="tooth2"/><feMergeNode in="rim"/></feMerge>
+    </filter>
+    <filter id="wc" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.045" numOctaves="2" seed="6" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+      <feGaussianBlur in="disp" stdDeviation="0.5"/>
+    </filter>
+    <filter id="pencilBig" filterUnits="userSpaceOnUse" x="-24" y="-24" width="170" height="170" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75 0.05" numOctaves="2" seed="7" result="st"/>
+      <feColorMatrix in="st" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.05  0 0 0 0 0.14  3.4 0 0 0 -1.35" result="strokes"/>
+      <feColorMatrix in="wob" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -2 -2 -2 0 4.6" result="darkMask"/>
+      <feComposite in="strokes" in2="wob" operator="in" result="hatch0"/>
+      <feComposite in="hatch0" in2="darkMask" operator="in" result="hatch"/>
+      <feComponentTransfer in="hatch" result="hatch2"><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="3" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  5 0 0 0 -2.9" result="tooth"/>
+      <feComposite in="tooth" in2="wob" operator="in" result="toothIn"/>
+      <feComponentTransfer in="toothIn" result="tooth2"><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+      <feMorphology in="wob" operator="erode" radius="1.3" result="er"/>
+      <feComposite in="wob" in2="er" operator="out" result="rimA"/>
+      <feColorMatrix in="rimA" type="matrix" values="0.42 0 0 0 0  0 0.36 0 0 0  0 0 0.42 0 0  0 0 0 1 0" result="rim"/>
+      <feMerge><feMergeNode in="wob"/><feMergeNode in="hatch2"/><feMergeNode in="tooth2"/><feMergeNode in="rim"/></feMerge>
+    </filter>
+    <filter id="inkRough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="bean" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="12" rx="7" ry="10.5" transform="rotate(30 12 12)"/>
+      <path d="M10.2 3.6C14 7.5 9.5 10 12 12.5s-.5 5 2.8 8" transform="rotate(30 12 12)" fill="none" stroke="#F6EEDC" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="logo">
+      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+        <circle cx="23" cy="23" r="20" fill="none" stroke="#7E2A1C" stroke-width="3"/>
+        <circle cx="23" cy="23" r="20" fill="none" stroke="#D8892B" stroke-width="3" stroke-dasharray="26 100" stroke-linecap="round" transform="rotate(-100 23 23)"/>
+        <use href="#bean" x="11" y="11" width="24" height="24" fill="#7E2A1C"/>
+      </svg>
+      <div><h1>Brew Dial</h1><p>The home coffee shelf</p></div>
+    </div>
+    <div class="meta">Espro P7 18 oz<br>Timemore C5 Pro</div>
+  </header>
+
+  <main class="stage">
+    <section class="panel" aria-labelledby="brewh">
+      <div class="band"><span class="eyebrow" id="brewh">Now brewing</span><span class="stamp" id="bStamp"></span></div>
+      <div class="cn">
+        <h2 id="bName"></h2>
+        <p class="r" id="bRoaster"></p>
+        <p class="o" id="bOrigin"></p>
+        <p class="aim" id="bAim"></p>
+      </div>
+      <div class="sec">
+        <p class="lab">Roast level</p>
+        <div class="roasts" id="roasts"></div>
+        <p class="rline"><span id="rnote"></span><button type="button" id="rreset">Use suggested</button></p>
+      </div>
+      <div class="sec">
+        <p class="lab">Batch size</p>
+        <div class="sizes" id="sizes"></div>
+      </div>
+      <div class="sec">
+        <div class="grid">
+          <div class="cell"><p class="k">Coffee</p><p class="v" id="dose"></p><p class="s">Ratio 1:15</p></div>
+          <div class="cell"><p class="k">Water</p><p class="v" id="water"></p><p class="s" id="line"></p></div>
+          <div class="cell"><p class="k">Grind, dial</p><p class="v" id="grind"></p><p class="s" id="grindn">3 clicks per number</p></div>
+          <div class="cell"><p class="k">Water temp</p><p class="v" id="temp"></p><p class="s" id="tempf"></p></div>
+        </div>
+        <div class="scale" id="scale" aria-hidden="true"><b id="mk"></b></div>
+        <div class="tk" aria-hidden="true"><span>93</span><span>99 °C</span></div>
+      </div>
+      <div class="sec">
+        <p class="lab">Steep timer</p>
+        <div class="tm">
+          <div class="ring">
+            <svg viewBox="0 0 104 104" aria-hidden="true">
+              <circle cx="52" cy="52" r="46" fill="none" stroke="#E6D9B8" stroke-width="8"/>
+              <circle id="arc" cx="52" cy="52" r="46" fill="none" stroke="#7E2A1C" stroke-width="8" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="0"/>
+            </svg>
+            <div class="clock" id="clock">4:00</div>
+          </div>
+          <div><button class="go" id="go" type="button">Start steep</button><p class="msg" id="msg" aria-live="polite"></p></div>
+        </div>
+        <div class="snd"><button id="snd" type="button" aria-pressed="true">Chime on</button><button id="prev" type="button">Hear it</button></div>
+      </div>
+      <div class="sec">
+        <p class="lab">Taste fix</p>
+        <div class="fix">
+          <div><b>Sour or sharp</b>1 click finer, hotter water, or steep 30 s longer</div>
+          <div><b>Bitter or harsh</b>1 to 2 clicks coarser, and pour out right after pressing</div>
+          <div><b>Gritty or hard press</b>2 clicks coarser, or let it settle 5 min and leave the last sip</div>
+          <div><b>Thin or weak</b>1 to 3 clicks finer, or closer to 1:15</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="mid">
+    <section class="panel bench" aria-labelledby="benchh">
+      <div class="band"><span class="eyebrow" id="benchh">Bag and tasting notes</span><span class="tagline" id="bTag"></span></div>
+      <div class="art">
+        <svg class="pat" aria-hidden="true">
+          <defs>
+            <pattern id="pb" width="72" height="72" patternUnits="userSpaceOnUse">
+              <use href="#bean" x="6" y="8" width="22" height="22" fill="#7E2A1C" opacity=".08"/>
+              <use href="#bean" x="42" y="40" width="22" height="22" fill="#7E2A1C" opacity=".08" transform="rotate(70 53 51)"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#pb)"/>
+        </svg>
+        <div class="seg"><div role="group" aria-label="Bag view"><button type="button" id="mP">Photo</button><button type="button" id="mI">Illustration</button></div></div>
+        <div class="bag" id="bag"></div>
+        <p class="cap" id="cap"></p>
+      </div>
+      <p class="lab notes-h">Tasting notes</p>
+      <div id="notesBox"></div>
+    </section>
+    <section class="panel" aria-labelledby="originh">
+      <div class="band"><span class="eyebrow" id="originh">Origins</span></div>
+      <div class="patchRow" id="patchRow"></div>
+    </section>
+    <section class="panel tips" aria-labelledby="tipsh">
+      <div class="band"><span class="eyebrow" id="tipsh">Method</span><span class="tagline">Espro P7, every brew</span></div>
+      <div class="tcols">
+      <div class="tcol">
+        <p class="lab" style="display:none">Method</p>
+        <ol class="meth">
+          <li><b>Bloom</b> with <span id="bloom"></span> of water for 30 s</li>
+          <li><b>Pour</b> to the line, stir once, lid on</li>
+          <li><b>At the chime</b> stir the crust and skim the foam</li>
+          <li><b>Press</b> slowly over 15 to 20 s, then pour out everything</li>
+        </ol>
+      </div>
+      </div>
+    </section>
+    </div>
+
+    <section class="panel" aria-labelledby="shelfh">
+      <div class="band"><span class="eyebrow" id="shelfh">The shelf</span><span class="eyebrow" id="count"></span></div>
+      
+      <div class="controls">
+        <div class="chips" id="chips"></div>
+        <label class="sr" for="q">Find a coffee</label>
+        <input class="q" id="q" type="search" placeholder="Find a coffee, roaster, or note" autocomplete="off">
+      </div>
+      <div class="list" id="list" role="group" aria-label="All coffees"></div>
+    </section>
+  </main>
+
+  <section class="panel guide" aria-labelledby="gh">
+    <div class="band"><span class="eyebrow" id="gh">Brand guide</span><span class="eyebrow">Brew Dial, v1</span></div>
+    <div class="gh">
+      <div class="gc">
+        <p class="lab">Palette</p>
+        <div class="sw">
+          <div><i style="background:#7E2A1C"></i>Falu<br>#7E2A1C</div>
+          <div><i style="background:#F6EEDC"></i>Cream<br>#F6EEDC</div>
+          <div><i style="background:#C9B48A"></i>Kraft<br>#C9B48A</div>
+          <div><i style="background:#3B1710"></i>Roast<br>#3B1710</div>
+          <div><i style="background:#3F5B4A"></i>Sage<br>#3F5B4A</div>
+          <div><i style="background:#D8892B"></i>Amber<br>#D8892B</div>
+        </div>
+      </div>
+      <div class="gc ty">
+        <p class="lab">Type</p>
+        <p class="a">Alfa Slab One</p><small>Coffee names and numbers</small>
+        <p class="b" style="margin-top:8px">DM Mono, spaced caps</p><small>Roasters, labels, data</small>
+        <p class="c" style="margin-top:8px"><b>Instrument Sans</b> for everything you read</p>
+        <p class="h" style="margin-top:8px">Caveat, for the notes</p><small>Colored-pencil tasting notes</small>
+      </div>
+      <div class="gc">
+        <p class="lab">Roast scale</p>
+        <div class="scalerow" id="scalerow"></div>
+        <p class="gnote">Medium is the tested baseline. The rest are starting points.</p>
+      </div>
+      <div class="gc">
+        <p class="lab">Grind guide</p>
+        <div class="gband" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+        <div class="gcap" aria-hidden="true"><span>XF</span><span>F</span><span>MF</span><span>M</span><span>MC</span><span>C</span><span>XC</span></div>
+        <p class="gtxt">Extra fine to extra coarse, left to right.</p>
+        <p class="gtxt"><b>French press is coarse</b> on the chart: about 690 to 1,300 microns, like flaky sea salt. You are running finer, 12 to 13 on the C5 Pro, so treat the chart as the outer edge and change one click at a time. Espresso is 180 to 380 microns, pour over 400 to 700.</p>
+        <p class="gtxt">Sour and thin: finer. Bitter and dry: coarser. Silty or hard to press: coarser. Sour and bitter together: check the grinder.</p>
+      </div>
+      <div class="gc">
+        <p class="lab">Stamps and bags</p>
+        <div class="leg">
+          <div><span class="stamp tried">Tried</span>You have tasted it</div>
+          <div><span class="stamp predicted">Predicted</span>Placed from its notes</div>
+          <div><span class="stamp unknown">Unknown</span>Not enough to place</div>
+          <div><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M3 6h22l1 26H2z" fill="#7E2A1C"/><rect x="3" y="3" width="22" height="4" fill="#5A1D12"/></svg>Red bag, naturals and ferments</div>
+          <div><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M3 6h22l1 26H2z" fill="#3F5B4A"/><rect x="3" y="3" width="22" height="4" fill="#2B4034"/></svg>Green bag, washed</div>
+          <div><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M3 6h22l1 26H2z" fill="#A5703F"/><rect x="3" y="3" width="22" height="4" fill="#7C5128"/></svg>Kraft bag, blends</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+var ROAST=[
+ {n:'Light',c:'#D8B27A',t:98,g:'11–12',s:270},
+ {n:'Med-light',c:'#B98550',t:97,g:'12',s:255},
+ {n:'Medium',c:'#8E5E34',t:97,g:'12–13',s:240},
+ {n:'Med-dark',c:'#5E3A20',t:96,g:'13',s:240},
+ {n:'Dark',c:'#34200F',t:95,g:'13–14',s:225}];
+var TESTED={'hambela-decaf':'12','las-perlitas':'12'};
+var SIZES=[{w:444,d:30,l:'Min line'},{w:510,d:34,l:'Mid'},{w:570,d:38,l:'Max coffee line'}];
+var STATUS={tried:'Tried',predicted:'Predicted',unknown:'Unknown'};
+var BAG={ferment:['#7E2A1C','#5A1D12'],washed:['#3F5B4A','#2B4034'],blend:['#A5703F','#7C5128']};
+
+var RAW=[["el-silencio","El Silencio","Moklair","Colombia","Natural","ferment","tried",["Cacao","Plum","Cherry"],1,0,"Gold standard"],
+["cgle-potosi","CGLE Potosi Natural Cider","Tanat","Colombia, Sidra","Natural","ferment","tried",["Wild cherries","Chocolate","Blackberry","Red plum"],1,0],
+["creme-brulee","Crème Brûlée","Kolibri","Colombia, Huila, Chiroso","Yeast natural, filter roast","ferment","tried",["Vanilla","Cherry liqueur","Brown sugar"],1,0],
+["cream-donut","Cream Donut","Dak Coffee Roasters","Colombia, Pitalito","Yeast-inoculated natural","ferment","predicted",["Cherry","Chocolate milk","Vanilla"],1,0],
+["sidra-anaya","Sidra Anaya","Sumo","Colombia, Huila, Sidra","Advanced natural with yeast","ferment","predicted",["Blueberry","Cotton candy","Peach","Winey","Honey"],1,0],
+["city-limits","City Limits","Manhattan Coffee Roasters","Brazil & El Salvador blend","Honey & washed blend","blend","predicted",["Black cherry","Dark chocolate","Brown sugar"],2,0],
+["karana","Karana","The Barn","Bali, Indonesia","Carbonic maceration","ferment","predicted",["Amarena cherry","Vanilla"],1,0],
+["finca-la-senda-cm","Finca La Senda CM","Beansmith's","Guatemala, Acatenango","Carbonic maceration, Bourbon","ferment","predicted",["Cherry","Chocolate","Vanilla","Rum"],1,0],
+["dukamo","Dukamo Family Natural","Sigtuna Kafferosteri","Ethiopia, Sidama","Natural","ferment","predicted",["Cocoa","Strawberry","Blackberry"],1,0,"Next to try"],
+["daterra-reserve-lowcaf","Daterra Reserve Low Caf","The Barn","Brazil, Cerrado","Natural, low caffeine","ferment","predicted",["Cherry jam","Nougat"],1,0],
+["berry-blues","Berry Blues","Dak Coffee Roasters","Ethiopia, Oromia","Anaerobic natural","ferment","predicted",["Cashew butter","Grape soda","Myrtle liqueur"],1,0],
+["las-lajas","Las Lajas","Gringo Nordic","Costa Rica","Anaerobic honey","ferment","tried",["Blueberry jam","Cloudberry","Dried cranberries"],1,0],
+["atlas-coffee","Atlas Coffee","The Barn","Antigua, Guatemala","Washed","washed","predicted",["Nougat","Plum"],1,0],
+["trujillo","Trujillo Family Mosto","Sigtuna Kafferosteri","Colombia, Pink Bourbon","Mosto, anaerobic natural","ferment","tried",["Rhubarb","Cookie dough","Dark grapes"],1,0],
+["quebraditas","Quebraditas","Beansmith's","Colombia, Huila, Chiroso","Anaerobic natural, double ferment","ferment","predicted",["Cherry","Brown sugar","Spice"],1,0],
+["himalaya-maragogype","Himalaya Maragogype","The Barn","Apaneca, El Salvador","Natural","ferment","predicted",["Cherry","Dark chocolate"],1,0],
+["el-vergel-decaf","El Vergel Decaf","Manhattan Coffee Roasters","Tolima, Colombia","Natural, EA sugarcane decaf","ferment","predicted",["Sweet baked apple","Prune","Dark chocolate"],1,0],
+["decaf-balanced","Decaf Balanced","The Barn","Huila, Colombia","Washed decaf","washed","predicted",["Milk chocolate","Plum"],1,0],
+["hambela-decaf","Hambela E.A. Decaf","Broadsheet","Ethiopia, Guji","Natural, E.A. decaf","ferment","tried",["Crème brûlée","Apple","Raspberry jam"],1,0],
+["blackberry-dust","Blackberry Dust 2.0","Dak Coffee Roasters","Ethiopia, Guji","Natural","ferment","predicted",["Blackberry","Wild strawberry","Blueberry yoghurt"],1,0],
+["elemental-coffee","Elemental Coffee","The Barn","Caparaó, Brazil","Natural","ferment","predicted",["Chocolate ganache","Almond"],1,0],
+["wild-castillo","Wild Castillo","Kolibri","Colombia, Castillo","Anaerobic honey","ferment","tried",["Blackberry","Gooseberry","Golden berry"],1,0],
+["a-drop-of-science","A Drop of Science","The Barn","Cerrado, Brazil","Natural","ferment","predicted",["Chocolate","Macadamia"],1,0],
+["finca-el-porvenir","Finca El Porvenir","Koppi","Palestina, Huila, Colombia","Washed","washed","predicted",["Dark chocolate","Caramel","Berries","Stone fruit"],2,0],
+["daterra-sundrop","Daterra Sundrop","George Howell","Brazil, Cerrado","Natural, light roast","ferment","tried",["Clove","Butterscotch","Blueberry"],0,1],
+["costa-rica-volcan","Volcan","Coffea Circulor","Costa Rica","Natural","ferment","predicted",["Fig","Plum","Toffee","Vanilla"],1,0],
+["misty-valley-espresso","Ethiopia Misty Valley — Espresso","Gracenote Coffee","Ethiopia, Yirgacheffe","Natural, espresso roast","ferment","predicted",["Raspberry","Chocolate mousse","Blueberry candy"],2,0],
+["finca-la-senda-nch","Finca La Senda N-CH","Beansmith's","Guatemala, Acatenango","Natural, Champagne yeast","ferment","predicted",["Elderberry","Plum","White chocolate"],1,0],
+["yunyun","Yunyun Nannan Blue Iris","Tanat","China, Catimor","Yeast natural","ferment","predicted",["Dried fig","Blueberry","Violet"],1,0],
+["las-brisas","Las Brisas","Sumo","Colombia, Ombligón","Natural anaerobic","ferment","tried",["Pineapple","Banana","Yellow plums","Cherry chocolate soufflé"],1,0],
+["lost-shoe","Indonesia Kintamani","Lost Shoe","Bali, Kintamani Highlands","Natural","ferment","tried",["Watermelon","Blueberry","Grape"],1,0],
+["el-triunfo","El Triunfo","Muttley & Jack's","Colombia, Pink Bourbon","Washed","washed","predicted",["Apple jam","Apricot","Dried red berries","Figs"],1,0],
+["mitondo","Mitondo AA","Muttley & Jack's","Kenya","Washed","washed","tried",["Plummy","Black tea","Raisin","Dark chocolate","Rhubarb"],1,0],
+["las-perlitas","Las Perlitas","Broadsheet","Colombia, Huila","Washed","washed","tried",["Strawberry","Starfruit","Wildflower honey"],1,0],
+["gracenote-alpha","Alpha","Gracenote Coffee","Brazil & Ethiopia blend","Natural, espresso blend","ferment","tried",["Milk chocolate","Strawberry","Lavender","Marzipan"],2,0],
+["sheka","Sheka Honey Espresso","Kafferäven","Ethiopia","Honey","ferment","predicted",["Butterscotch","Spice","Orange"],2,0],
+["zongolica","Zongolica","Kafferäven","Mexico","Washed","washed","predicted",["Cocoa","Nougat"],2,0],
+["blueberry-pie","Blueberry Pie","Kolibri","Colombia, Green Label","Co-fermented","ferment","tried",["Blueberry","Sugar cane","Lemon drops"],1,0],
+["nap-queen","Nap Queen","Johan & Nyström","Colombia, Huila","Washed, sugar cane decaf","washed","tried",["Toffee","Crisp apple","Warm spice"],1,1],
+["nibo","NIBO","Amáka","Uganda, Mount Elgon","Medium roast","blend","tried",["Soft chocolate","Round sweetness"],2,1],
+["blooming-hearts","Blooming Hearts Colombia","Blooming Hearts","Colombia, Castillo","Washed, medium roast","washed","tried",["Milk chocolate","Honey","Cherry"],2,1],
+["gran-dia","Gran Dia","Arvid Nordquist","Medium-dark blend","Blend","blend","predicted",["Chocolate","Orange"],3,1],
+["nest-estate","Nest Estate Geisha","Tanat","China, Geisha","Natural","ferment","predicted",["Jujube","Dried rose","Brown sugar","Black tea"],1,0],
+["svea","Svea","Arvid Nordquist","Medium-dark blend","Blend","blend","predicted",["Walnut","Blueberry finish"],3,1],
+["boa-esperanca","Boa Esperança","Tanat","Brazil","Natural","ferment","predicted",["Caramel","Chocolate"],2,0],
+["la-condesa","La Condesa","Muttley & Jack's","Peru","Washed","washed","predicted",["Pears","Dried berries","Caramel","Nougat","Hazelnut"],1,0],
+["gikirima","Gikirima","Kafferäven","Kenya","Washed","washed","predicted",["Red currant","Citrus"],1,0],
+["finca-la-riviera","Finca la Riviera","Tanat","Colombia, Pink Bourbon","Bioreactor, washed","washed","predicted",["Orange blossom","Red currants","Peach"],1,0],
+["las-nubes","Las Nubes","Muttley & Jack's","El Salvador","Natural","ferment","predicted",["Zesty orange","Caramel","Honey"],1,0],
+["nitro","Nitro, Finca Milan","Sumo","Colombia","Washed, nitro culturing","washed","predicted",["Watermelon","Melon","Guava","White chocolate"],1,0],
+["ala-gard","Ala Gård Colombia","Ala Gård farm shop","Colombia, Huila","Home-roasted, no notes","blend","unknown",[],2,0],
+["zarza","Finca Zarza Pacamara","Tanat","Colombia, Pacamara","Advanced washed","washed","predicted",["Raspberry","Hibiscus","Rose tea"],1,0],
+["mellan","Mellan","Arvid Nordquist","Medium roast blend","Blend","blend","predicted",["Hazelnut","Apricot"],2,1],
+["leijon","Leijon Bryggmalt","Uppsala Kafferosteri","Dark roast blend","30% robusta","blend","predicted",[],4,1]];
+var COF=RAW.map(function(a,i){return {id:i+1,slug:a[0],n:a[1],r:a[2],o:a[3],p:a[4],fam:a[5],st:a[6],notes:a[7],start:a[8],stated:a[9],tag:a[10]||''}});
+var GR='#4F7A3A',BR='#5B4A2A';
+function hx(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function rg(a){return '#'+a.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16)}).join('')}
+function dk(c,f){return rg(hx(c).map(function(v){return v*(1-f)}))}
+function lt(c,f){return rg(hx(c).map(function(v){return v+(255-v)*f}))}
+function P(d,f,x){return '<path d="'+d+'" fill="'+(f||'none')+'"'+(x?' '+x:'')+'/>'}
+function C(x,y,r,f,o){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+(o?' '+o:'')+'/>'}
+function E(x,y,rx,ry,f,rot,o){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"'+(rot?' transform="rotate('+rot+' '+x+' '+y+')"':'')+(o?' '+o:'')+'/>'}
+function L(d,s,w,o){return '<path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="'+(w||1.2)+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' '+o:'')+'/>'}
+function G(t,x,y,rot,s){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+') scale('+(s||1)+')">'+t+'</g>'}
+function sph(x,y,r,c){return C(x,y,r,dk(c,.34))+C(x-r*.1,y-r*.12,r*.88,c)+C(x-r*.3,y-r*.32,r*.44,lt(c,.42),'opacity=".7"')+C(x-r*.4,y-r*.44,r*.15,'#fff','opacity=".75"')}
+function lf(x,y,rot,s,c){c=c||GR;return G(P('M0 0C6-9 18-9 24 0C18 9 6 9 0 0z',c)+P('M0 0C6 0 18 0 24 0C18 9 6 9 0 0z',dk(c,.28))+L('M1 0H22',lt(c,.5),1)+L('M8 0L13-5M13 0L18-4M8 0L13 5M13 0L18 4',dk(c,.38),.7),x,y,rot,s)}
+function cube(cx,cy,s,c){var w=s*.87,h=s/2;return P('M'+cx+' '+(cy-s)+'L'+(cx+w)+' '+(cy-h)+'L'+cx+' '+cy+'L'+(cx-w)+' '+(cy-h)+'z',lt(c,.45))+P('M'+(cx-w)+' '+(cy-h)+'L'+cx+' '+cy+'L'+cx+' '+(cy+s)+'L'+(cx-w)+' '+(cy+h)+'z',c)+P('M'+cx+' '+cy+'L'+(cx+w)+' '+(cy-h)+'L'+(cx+w)+' '+(cy+h)+'L'+cx+' '+(cy+s)+'z',dk(c,.22))+L('M'+(cx-w)+' '+(cy-h)+'L'+cx+' '+cy+'L'+(cx+w)+' '+(cy-h)+'M'+cx+' '+cy+'V'+(cy+s),dk(c,.35),1)}
+function hex(x,y,r,c){var p=[];for(var i=0;i<6;i++){var a=(i*60+30)*Math.PI/180;p.push((x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1))}return P('M'+p.join('L')+'z',c)+P('M'+p.map(function(q){var v=q.split(' ');return (x+(v[0]-x)*.68).toFixed(1)+' '+(y+(v[1]-y)*.68).toFixed(1)}).join('L')+'z',lt(c,.32))+L('M'+p.join('L')+'z',dk(c,.35),1.2)}
+function star(cx,cy,ro,ri,n){var p=[];for(var i=0;i<n*2;i++){var r=i%2?ri:ro,a=i*Math.PI/n;p.push((cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1))}return 'M'+p.join('L')+'z'}
+function cluster(c){var pts=[[32,16],[22,23],[42,23],[16,33],[27,32],[38,32],[48,33],[21,43],[32,42],[43,43],[27,52],[38,52]],s='';pts.forEach(function(p){s+=sph(p[0],p[1],7,c)});return s}
+var CC={
+GT:{b:['#4997D0','#fff','#4997D0'],v:1},
+SV:{b:['#0047AB','#fff','#0047AB'],v:1},
+ID:{b:['#CE1126','#fff']},
+CO:{b:['#FCD116','#FCD116','#003893','#CE1126']},
+CR:{b:['#002B7F','#fff','#CE1126','#fff','#002B7F']},
+ET:{b:['#078930','#FCDD09','#DA121A']},
+KE:{b:['#000000','#BB0A1E','#006600']},
+MX:{b:['#006847','#fff','#CE1126'],v:1},
+PE:{b:['#D91023','#fff','#D91023'],v:1},
+UG:{b:['#000000','#FCDC04','#D90000','#000000','#FCDC04','#D90000']},
+NL:{b:['#AE1C28','#fff','#21468B']},
+FR:{b:['#0055A4','#fff','#EF4135'],v:1},
+DE:{b:['#000000','#DD0000','#FFCE00']}
+};
+function bandsSVG(b,v){var x0=12,y0=14,x1=50,y1=30,n=b.length,s='';if(v){var w=(x1-x0)/n;for(var i=0;i<n;i++)s+=P('M'+(x0+i*w).toFixed(1)+' '+y0+'H'+(x0+(i+1)*w).toFixed(1)+'V'+y1+'H'+(x0+i*w).toFixed(1)+'z',b[i])}else{var h=(y1-y0)/n;for(var i=0;i<n;i++)s+=P('M'+x0+' '+(y0+i*h).toFixed(1)+'H'+x1+'V'+(y0+(i+1)*h).toFixed(1)+'H'+x0+'z',b[i])}return s}
+function flagInner(code){
+switch(code){
+case 'BR':return P('M12 14H50V30H12z','#009739')+P('M31 15L47 22L31 29L15 22z','#FEDD00')+C(31,22,6,'#002776');
+case 'CN':return P('M12 14H50V30H12z','#DE2910')+P(star(19,19,3.6,1.5,5),'#FFDE00');
+case 'SE':return P('M12 14H50V30H12z','#006AA7')+P('M25 14H29V30H25z','#FECC02')+P('M12 20.6H50V23.4H12z','#FECC02');
+case 'CZ':return P('M12 14H50V30H12z','#fff')+P('M12 22H50V30H12z','#D7141A')+P('M12 14L28 22L12 30z','#11457E');
+case 'US':var s='',h=16/7;for(var i=0;i<7;i++){s+=P('M12 '+(14+i*h).toFixed(1)+'H50V'+(14+(i+1)*h).toFixed(1)+'H12z',i%2?'#fff':'#B22234')}s+=P('M12 14H28V23H12z','#3C3B6E');for(var r=0;r<2;r++)for(var cI=0;cI<3;cI++){s+=C(15+cI*4.5,16.3+r*4,.7,'#fff')}return s;
+default:var d=CC[code];if(!d)return '';return bandsSVG(d.b,d.v);
+}
+}
+var patchUid=0;
+function R3(x,y,w,h,f){return P('M'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'z',f)}
+function fb(cols,vert){var s='',n=cols.length,i;for(i=0;i<n;i++){s+=vert?R3((30/n*i).toFixed(2),0,(30/n+.05).toFixed(2),20,cols[i]):R3(0,(20/n*i).toFixed(2),30,(20/n+.05).toFixed(2),cols[i])}return s}
+function flag30(code){
+switch(code){
+case 'BR':return R3(0,0,30,20,'#009739')+P('M15 2.2L27.6 10L15 17.8L2.4 10z','#FEDD00')+C(15,10,4.5,'#002776')+L('M10.7 9.1Q15 7.4 19.3 11.4','#fff',.75);
+case 'CN':return R3(0,0,30,20,'#DE2910')+P(star(5.5,5.5,3.1,1.25,5),'#FFDE00')+P(star(11.2,2.2,1,.4,5),'#FFDE00')+P(star(13,4.6,1,.4,5),'#FFDE00')+P(star(13,7.6,1,.4,5),'#FFDE00')+P(star(11.2,10,1,.4,5),'#FFDE00');
+case 'SE':return R3(0,0,30,20,'#006AA7')+R3(9.4,0,3.8,20,'#FECC02')+R3(0,8.1,30,3.8,'#FECC02');
+case 'CZ':return R3(0,0,30,10,'#fff')+R3(0,10,30,10,'#D7141A')+P('M0 0L15 10L0 20z','#11457E');
+case 'US':var s='',i,r,c;for(i=0;i<13;i++)s+=R3(0,(i*20/13).toFixed(2),30,(20/13+.05).toFixed(2),i%2?'#fff':'#B22234');s+=R3(0,0,13,10.8,'#3C3B6E');for(r=0;r<3;r++)for(c=0;c<4;c++)s+=C((1.9+c*3.05).toFixed(2),(1.9+r*3.4).toFixed(2),.55,'#fff');return s;
+case 'GT':return fb(['#4997D0','#fff','#4997D0'],1)+C(15,10,3.2,'none','stroke="#5A7D2B" stroke-width=".8"')+C(15,10,1.3,'#B7A15A');
+case 'SV':return fb(['#0047AB','#fff','#0047AB'])+C(15,10,2.5,'none','stroke="#5A7D2B" stroke-width=".7"')+P('M15 8.3L16.9 11.6H13.1z','#E8C440');
+case 'ID':return fb(['#E70011','#fff']);
+case 'CO':return R3(0,0,30,10,'#FCD116')+R3(0,10,30,5,'#003893')+R3(0,15,30,5,'#CE1126');
+case 'CR':return R3(0,0,30,20,'#fff')+R3(0,0,30,3.33,'#002B7F')+R3(0,6.67,30,6.66,'#CE1126')+R3(0,16.67,30,3.33,'#002B7F');
+case 'ET':return R3(0,0,30,6.67,'#078930')+R3(0,6.67,30,6.66,'#FCDD09')+R3(0,13.33,30,6.67,'#DA121A')+C(15,10,4.7,'#0F47AF')+P(star(15,10,3.7,1.5,5),'#FCDD09');
+case 'KE':return R3(0,0,30,5.6,'#000')+R3(0,5.6,30,.8,'#fff')+R3(0,6.4,30,7.2,'#BB0A1E')+R3(0,13.6,30,.8,'#fff')+R3(0,14.4,30,5.6,'#006600')+E(15,10,2.6,4.8,'#BB0A1E',0,'stroke="#fff" stroke-width=".5"')+E(15,10,1,2.8,'#000');
+case 'MX':return fb(['#006847','#fff','#CE1126'],1)+C(15,10,2.5,'#8C6B2F','opacity=".85"')+C(15,10,1.3,'#6B8E3A');
+case 'PE':return fb(['#D91023','#fff','#D91023'],1);
+case 'UG':return fb(['#000','#FCDC04','#D90000','#000','#FCDC04','#D90000'])+C(15,10,3.7,'#fff')+E(15,10.2,1.5,2.2,'#4a4a4a')+C(15,8.3,.6,'#D90000');
+case 'NL':return fb(['#AE1C28','#fff','#21468B']);
+case 'FR':return fb(['#0055A4','#fff','#EF4135'],1);
+case 'DE':return fb(['#000','#DD0000','#FFCE00']);
+case 'IE':return fb(['#169B62','#fff','#FF883E'],1);
+}
+return '';
+}
+function patchSvg(code,grown){
+if(!code)return '';
+var inner=flag30(code);if(!inner)return '';
+patchUid++;
+var u=patchUid,ink=grown?'#3F5B4A':'#7E2A1C',nm=COUNTRY_NAME[code]||code,
+rots=[-6,4,-3,5,-4],rot=rots[(code.charCodeAt(0)+code.charCodeAt(1)+(grown?1:0))%5],
+txt='font-family="DM Mono, ui-monospace, monospace" font-size="8" font-weight="500" letter-spacing="1.4" fill="'+ink+'"';
+return '<svg class="patch" viewBox="0 0 100 100" role="img" aria-label="'+(grown?'Grown in ':'Roasted in ')+esc(nm)+'">'+
+'<defs><clipPath id="sd'+u+'"><circle cx="50" cy="50" r="25.4"/></clipPath>'+
+'<path id="stt'+u+'" d="M19 50A31 31 0 0 1 81 50" fill="none"/>'+
+'<path id="stb'+u+'" d="M12.5 50A37.5 37.5 0 0 0 87.5 50" fill="none"/></defs>'+
+'<g transform="rotate('+rot+' 50 50)" filter="url(#inkRough)" opacity=".94">'+
+'<circle cx="50" cy="50" r="47" fill="none" stroke="'+ink+'" stroke-width="2.2"/>'+
+'<circle cx="50" cy="50" r="43.5" fill="none" stroke="'+ink+'" stroke-width=".8"/>'+
+'<circle cx="50" cy="50" r="26" fill="none" stroke="'+ink+'" stroke-width=".8"/>'+
+'<text '+txt+'><textPath href="#stt'+u+'" startOffset="50%" text-anchor="middle">'+(grown?'GROWN IN':'ROASTED IN')+'</textPath></text>'+
+'<text '+txt+'><textPath href="#stb'+u+'" startOffset="50%" text-anchor="middle">'+esc(nm.toUpperCase())+'</textPath></text>'+
+'<g clip-path="url(#sd'+u+')"><g transform="translate(12.5 25) scale(2.5)">'+inner+'</g></g>'+
+'</g></svg>';
+}
+function patchSvgOld(code){
+if(!code)return '';
+var inner=flagInner(code);if(!inner)return '';
+patchUid++;var id='cp'+patchUid;
+var k=1.72,cx=31,cy=22;
+return '<svg class="patch" viewBox="0 0 96 96" aria-hidden="true">'+
+'<g transform="rotate(11 48 48)"><g filter="url(#pencilBig)"><g transform="rotate(-11 48 48)">'+
+C(48,48,45,'#EDE3CC')+
+C(48,48,45,dk('#EDE3CC',.18),'opacity=".5"')+
+'<g transform="translate(48 48) scale('+k+' '+k+') translate(-'+cx+' -'+cy+')">'+inner+L('M12 14H50V30H12z','#2a2a2a',1/k)+'</g>'+
+C(48,48,37,'none','stroke="#5A3C28" stroke-width="1.3" stroke-dasharray="3 2.6"')+
+C(48,48,42.5,'none','stroke="#8A6A48" stroke-width="1.3" stroke-dasharray="2.6 3.2"')+
+'</g></g></g></svg>';
+}
+function originCountries(o){var map=[['Guatemala','GT'],['El Salvador','SV'],['Indonesia','ID'],['Bali','ID'],['Brazil','BR'],['China','CN'],['Colombia','CO'],['Costa Rica','CR'],['Ethiopia','ET'],['Kenya','KE'],['Mexico','MX'],['Peru','PE'],['Uganda','UG']],found=[];map.forEach(function(m){if(o.indexOf(m[0])>-1&&found.indexOf(m[1])===-1)found.push(m[1])});return found}
+var ROASTER_CC={"Moklair":"FR","Tanat":"FR","Kolibri":"NL","Dak Coffee Roasters":"NL","Manhattan Coffee Roasters":"NL","Coffea Circulor":"NL","Beansmith's":"CZ","The Barn":"DE","Koppi":"SE","Kafferäven":"SE","Sigtuna Kafferosteri":"SE","Arvid Nordquist":"SE","Uppsala Kafferosteri":"SE","Amáka":"SE","Johan & Nyström":"SE","Gringo Nordic":"SE","Muttley & Jack's":"SE","Ala Gård farm shop":"SE","George Howell":"US","Broadsheet":"US","Gracenote Coffee":"US","Lost Shoe":"US","Blooming Hearts":"US","Sumo":"IE"};
+var COUNTRY_NAME={GT:'Guatemala',SV:'El Salvador',ID:'Indonesia',BR:'Brazil',CN:'China',CO:'Colombia',CR:'Costa Rica',ET:'Ethiopia',KE:'Kenya',MX:'Mexico',PE:'Peru',UG:'Uganda',SE:'Sweden',CZ:'Czech Republic',US:'United States',NL:'Netherlands',FR:'France',DE:'Germany',IE:'Ireland'};
+var IC={
+cherry:function(c){return L('M21 45C23 30 30 18 38 8',BR,2.2)+L('M44 47C45 32 42 20 38 8',BR,2.2)+lf(38,9,-25,.85)+sph(21,47,11,c)+sph(44,49,11,c)},
+berries:function(c){return cluster(c)+lf(33,12,-150,.6)+lf(31,12,-30,.6)+L('M32 14V8',BR,2)},
+currant:function(c){var s=L('M32 5C32 16 31 24 30 32M31 18C38 20 42 22 42 26M30 30C24 34 22 38 22 44',BR,1.8);[[42,29],[23,29],[30,45],[44,45],[19,47]].forEach(function(p){s+=sph(p[0],p[1],8.5,c)});return s+lf(33,8,-20,.8)},
+blue:function(){var c='#3F5BA0',s='';[[21,43],[43,44],[32,22]].forEach(function(p){s+=sph(p[0],p[1],14,c)+C(p[0]+1,p[1]-7,3.6,dk(c,.6))+C(p[0]+1,p[1]-7,1.5,lt(c,.35))+E(p[0]-3,p[1]+3,10,5,'#fff',-25,'opacity=".14"')});return s},
+gooseberry:function(){var c='#B6C85A',s='';[[22,42],[43,44],[32,22]].forEach(function(p){s+=sph(p[0],p[1],14,c)+L('M'+p[0]+' '+(p[1]-13)+'C'+(p[0]-9)+' '+(p[1]-4)+' '+(p[0]-9)+' '+(p[1]+4)+' '+p[0]+' '+(p[1]+13),dk(c,.35),1)+L('M'+p[0]+' '+(p[1]-13)+'C'+(p[0]+9)+' '+(p[1]-4)+' '+(p[0]+9)+' '+(p[1]+4)+' '+p[0]+' '+(p[1]+13),dk(c,.35),1)});return s},
+physalis:function(){return P('M32 6C14 18 12 40 22 53L32 59L42 53C52 40 50 18 32 6z','#E2CE92')+L('M32 6C24 22 24 42 32 59M32 6C40 22 40 42 32 59M32 6C18 22 19 42 24 54M32 6C46 22 45 42 40 54','#B79B55',1)+sph(32,40,13,'#E9A526')+P('M32 6C26 14 25 20 28 24L32 28L36 24C39 20 38 14 32 6z','#D4BC7B')},
+straw:function(){var c='#D7263D',s=P('M32 59C14 47 7 31 12 22C17 14 26 18 32 20C38 18 47 14 52 22C57 31 50 47 32 59z',dk(c,.3))+P('M31 55C17 45 11 32 15 25C19 19 27 22 31 24z',c)+P('M32 24C38 22 45 20 48 25C51 32 45 44 33 54z',dk(c,.12))+E(22,32,3,6,'#fff',20,'opacity=".3"');[[20,30],[30,31],[41,29],[25,40],[36,40],[31,49],[43,38]].forEach(function(p){s+=E(p[0],p[1],1.5,2.2,'#F4DC8A')+C(p[0],p[1]+.4,.6,'#9A7A1E')});return s+lf(32,19,-160,.75,'#4F7A3A')+lf(32,19,-120,.75,'#3F6A2E')+lf(32,19,-20,.75,'#4F7A3A')+lf(32,19,-60,.75,'#3F6A2E')+L('M32 19V10',BR,2.2)},
+plum:function(c){return L('M33 18C33 12 35 9 38 7',BR,2.2)+sph(32,38,20,c)+L('M32 19C26 28 26 47 32 58',dk(c,.45),1.5)+E(25,31,8,4,'#fff',-35,'opacity=".18"')+lf(36,11,-20,.8)},
+grapes:function(c){var s=L('M32 20V8',BR,2.2);[[24,24],[40,24],[16,35],[32,35],[48,35],[24,46],[40,46],[32,57]].forEach(function(p){s+=sph(p[0],p[1],8.5,c)});return s+lf(33,10,-40,.9)+lf(32,10,-140,.8)},
+fig:function(c){return P('M32 6C45 6 55 20 55 36C55 49 45 59 32 59C19 59 9 49 9 36C9 20 19 6 32 6z',c)+P('M32 14C42 14 49 25 49 37C49 47 41 54 32 54C23 54 15 47 15 37C15 25 22 14 32 14z','#D9657A')+P('M32 22C38 22 43 30 43 38C43 45 38 49 32 49C26 49 21 45 21 38C21 30 26 22 32 22z','#F2A0A8')+(function(){var s='';for(var i=0;i<18;i++){var a=i*2.4,r=4+(i%4)*4;s+=E(32+r*Math.cos(a)*.9,38+r*Math.sin(a),1.1,1.7,'#F4DC8A',i*20)}return s})()+L('M32 6V2',BR,2.4)+L('M20 20C16 30 16 44 22 54',lt(c,.4),1.2,'opacity=".6"')},
+raisin:function(){var s='';[[22,22,-20],[43,29,25],[28,47,6]].forEach(function(p){s+=G(E(0,0,14,9.5,'#3A1C24')+E(-2,-2,10,5.5,'#6E3C48','','opacity=".75"')+L('M-9 0C-5 -3-3 3 0 0S5-3 9 0M-8 4C-4 2-1 6 3 4',  '#1E0F14',.9)+L('M-8 -4C-4-6 0-3 4-5','#8A5666',.8),p[0],p[1],p[2])});return s},
+rhubarb:function(){var st=function(x,y,r,c,l){return G(P('M-4.5 0H4.5V36Q4.5 39 0 39T-4.5 36z',c)+L('M-1.6 1V36M1.8 1V36',l,1)+P('M0 0H4.5V36Q4.5 39 0 39z',dk(c,.25),'opacity=".55"'),x,y,r)};return st(17,24,-16,'#C0394F','#E57A8C')+st(47,24,16,'#B8304A','#E57A8C')+st(32,22,0,'#D2556A','#F2A0AC')+P('M6 24C8 6 22 2 32 6C42 2 56 6 58 24C46 30 36 22 32 26C28 22 18 30 6 24z',GR)+P('M6 24C18 30 28 22 32 26C36 22 46 30 58 24C48 20 38 14 32 16C26 14 16 20 6 24z',dk(GR,.3))+L('M32 8V25M20 12L26 22M44 12L38 22M12 20L22 24M52 20L42 24',lt(GR,.5),.9)},
+flower:function(c,n,ctr){n=n||6;var s='';for(var i=0;i<n;i++){var rot=i*360/n;s+=G(E(0,-13,8.5,13,c)+E(0,-14,3,9,lt(c,.45),'','opacity=".65"')+L('M0-24C-4-18-4-8 0-2',dk(c,.3),.8),32,32,rot)}return s+C(32,32,6.5,ctr||'#F2C94C')+C(32,32,6.5,'none','stroke="'+dk(ctr||'#F2C94C',.35)+'" stroke-width="1"')+C(30,30,1.2,dk(ctr||'#F2C94C',.5))+C(34,31,1.2,dk(ctr||'#F2C94C',.5))+C(32,35,1.2,dk(ctr||'#F2C94C',.5))},
+rose:function(c){var s='';for(var i=0;i<6;i++){var a=i*60*Math.PI/180;s+=C(32+14*Math.sin(a),32-14*Math.cos(a),11,dk(c,.12))+C(32+14*Math.sin(a)-1,32-14*Math.cos(a)-1,8,lt(c,.18),'opacity=".7"')}s+=C(32,32,15,c)+C(32,32,11,lt(c,.12))+C(32,32,7,c);return s+L('M24 32A8 8 0 0 1 40 32M27 33A5 5 0 0 0 37 33M32 32m-2.5 0a2.5 2.5 0 1 1 2.5 2.5',dk(c,.5),1.3)+L('M20 16C24 12 30 11 34 13M48 26C50 32 48 38 45 42','#fff',1.2,'opacity=".4"')},
+citrus:function(c,r){var s=C(32,32,27,r)+C(32,32,23,'#FFF2D2');for(var i=0;i<9;i++){var a=i*40,a1=(a-16)*Math.PI/180,a2=(a+16)*Math.PI/180,R=20;s+=P('M32 32L'+(32+R*Math.sin(a1)).toFixed(1)+' '+(32-R*Math.cos(a1)).toFixed(1)+'A'+R+' '+R+' 0 0 1 '+(32+R*Math.sin(a2)).toFixed(1)+' '+(32-R*Math.cos(a2)).toFixed(1)+'z',c)+L('M'+(32+6*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(32-6*Math.cos(a*Math.PI/180)).toFixed(1)+'L'+(32+16*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(32-16*Math.cos(a*Math.PI/180)).toFixed(1),lt(c,.5),1)}return s+C(32,32,2,'#FFF2D2')+C(32,32,27,'none','stroke="'+dk(r,.25)+'" stroke-width="1.2"')},
+slice:function(rind,pith,flesh,seed){var s=P('M4 28A28 28 0 0 0 60 28z',rind)+P('M7 28A25 25 0 0 0 57 28z',pith)+P('M10 28A22 22 0 0 0 54 28z',flesh)+P('M10 28A22 22 0 0 0 32 50C20 46 12 38 10 28z',lt(flesh,.2),'opacity=".5"')+L('M14 31C18 40 26 46 32 47','#fff',1.3,'opacity=".4"');[[22,35],[32,40],[42,35],[27,44],[37,44],[48,31],[16,31]].forEach(function(p){s+=E(p[0],p[1],1.7,3,seed,p[0]>32?-25:25)});return s+L('M4 28H60',dk(rind,.3),2)},
+guava:function(){var s=C(32,32,26,'#A3B04B')+C(32,32,23,'#F6D2CC')+C(32,32,16,'#EE8C99')+C(32,32,8,'#F7B3B8');for(var i=0;i<12;i++){var a=i*30*Math.PI/180;s+=E(32+12*Math.sin(a),32-12*Math.cos(a),1.6,2.4,'#F6E2B0',i*30)}return s+C(32,32,26,'none','stroke="#6E7A2A" stroke-width="1.2"')+lf(52,8,-130,.7)},
+pine:function(){var s='<clipPath id="cpn"><ellipse cx="32" cy="41" rx="17" ry="21"/></clipPath>'+E(32,41,17,21,'#E8B93A')+'<g clip-path="url(#cpn)">'+E(40,43,12,20,'#D69A22','','opacity=".55"');for(var k=-3;k<=3;k++){s+=L('M'+(8+k*8)+' 18L'+(56+k*8)+' 66','#9A6A1E',1.4)+L('M'+(56-k*8)+' 18L'+(8-k*8)+' 66','#9A6A1E',1.4)}s+=E(24,34,3,10,'#fff',12,'opacity=".3"')+'</g>';var lv=[[-100,'#3F6A2E'],[-80,'#3F6A2E'],[-125,'#4F7A3A'],[-55,'#4F7A3A'],[-90,'#5E8E44']];lv.forEach(function(l,i){s+=lf(32,23,l[0],.85+(i%2)*.15,l[1])});return s},
+banana:function(){return P('M9 12C6 38 22 56 54 51C51 57 44 61 34 61C13 61 2 43 5 15z','#F2CF45')+P('M9 12C6 38 22 56 54 51C50 54 44 55 38 55C20 52 10 38 9 12z',dk('#F2CF45',.18),'opacity=".7"')+L('M10 18C11 34 21 47 38 51','#FBE98A',1.4)+L('M13 16C14 30 22 42 36 47M18 14C19 26 26 37 40 42','#C9A52A',1)+P('M9 12L5 15L6 8L10 6z','#5E4A22')+P('M54 51L58 55L51 56z','#5E4A22')},
+pear:function(c){return L('M32 10C33 5 36 3 38 2',BR,2.2)+P('M32 8C38 8 40 16 40 22C40 28 52 32 52 44C52 55 43 60 32 60C21 60 12 55 12 44C12 32 24 28 24 22C24 16 26 8 32 8z',c)+P('M32 8C38 8 40 16 40 22C40 28 52 32 52 44C52 55 43 60 32 60C42 54 46 42 40 31C37 26 38 16 32 8z',dk(c,.22),'opacity=".55"')+E(23,44,3,8,'#fff',15,'opacity=".35"')+C(36,46,.9,dk(c,.5))+C(30,52,.9,dk(c,.5))+C(40,40,.9,dk(c,.5))+lf(34,9,-30,.85)},
+apple:function(c){return L('M32 16C32 10 34 6 37 4',BR,2.4)+P('M32 20C24 12 9 16 9 34C9 50 20 60 28 57C30 56 34 56 36 57C44 60 55 50 55 34C55 16 40 12 32 20z',c)+P('M32 20C40 12 55 16 55 34C55 50 44 60 36 57C44 52 50 40 47 30C45 24 38 22 32 20z',dk(c,.25),'opacity=".5"')+E(21,34,3.5,9,'#fff',15,'opacity=".35"')+L('M32 20C31 26 32 30 32 34',dk(c,.4),1.2,'opacity=".5"')+lf(35,9,-25,.9)},
+stone:function(c){return L('M33 18C33 12 35 9 38 7',BR,2.2)+sph(32,38,20,c)+E(42,42,8,13,'#E8603F',-10,'opacity=".3"')+L('M32 19C27 28 27 46 32 58',dk(c,.4),1.4)+lf(36,11,-20,.85)},
+jujube:function(){var s='';[[22,28,-30],[42,38,25]].forEach(function(p){s+=G(E(0,0,12,17,'#8E2F22')+E(-3,-4,8,11,'#B9503A','','opacity=".7"')+L('M-6-9C-2-5-6-1-2 3S-6 9-3 13M4-12C8-6 3-1 7 4','#5E1E14',.9)+L('M0-17V-22',BR,2),p[0],p[1],p[2])});return s},
+choc:function(c){var s=P('M10 12H50V48H10z',dk(c,.45));for(var i=0;i<3;i++)for(var j=0;j<3;j++){var x=12+i*12,y=10+j*12;s+=P('M'+x+' '+y+'h11v11h-11z',c)+L('M'+x+' '+(y+11)+'V'+y+'H'+(x+11),lt(c,.4),1.2)+L('M'+(x+11)+' '+y+'V'+(y+11)+'H'+x,dk(c,.4),1.2)}return s+P('M8 38H54V57C54 59 52 60 50 60H12C10 60 8 59 8 57z','#C7C8CE')+P('M8 38H54V43H8z','#7E2A1C')+L('M14 51H46','#fff',1.4,'opacity=".6"')+L('M12 38V60','#fff',1,'opacity=".5"')},
+cacao:function(){var s=G(E(0,0,16,27,'#C9782A')+E(-5,-2,6,22,'#E6A24A','','opacity=".6"')+L('M-10-14C-14 0-10 14-6 24M-3-26C-6 0-3 20 0 27M5-24C8 0 8 18 4 26M11-14C14 0 12 14 10 20','#8A4A14',1.3)+L('M0-27V-31',BR,2.4),30,30,28);return s+E(48,50,6,4.5,'#4A2A18',-20)+E(48,50,4,2.6,'#6E4426',-20)+E(40,56,6,4.5,'#4A2A18',10)+E(40,56,4,2.6,'#6E4426',10)},
+nougat:function(){var s=P('M8 24L24 13H58L42 24z','#FCF2DA')+P('M8 24H42V50H8z','#F0E2C2')+P('M42 24L58 13V39L42 50z','#D6C294');[[15,31],[26,34],[35,29],[18,43],[31,45],[38,40]].forEach(function(p){s+=E(p[0],p[1],5,3.2,'#B98550',-20)+E(p[0]-1,p[1]-1,3.2,1.5,'#DDB27E',-20)});return s+L('M10 28L24 18M30 18H52','#fff',1,'opacity=".6"')},
+vanilla:function(){var s=L('M8 58C20 42 38 26 56 8','#2E170D',6.5)+L('M8 58C20 42 38 26 56 8','#5A3322',3.4)+L('M8 58C20 42 38 26 56 8','#8A5A3F',1,'opacity=".7"')+L('M16 60C28 46 44 32 60 16','#2E170D',5.5)+L('M16 60C28 46 44 32 60 16','#4A2A18',2.8);for(var i=0;i<5;i++){s+=G(E(0,-7,4.2,7,'#FFF6E0')+L('M0-12V-3','#E3D2A8',.8),19,22,i*72)}return s+C(19,22,3.4,'#F2C94C')},
+cube:function(c){return cube(22,28,14,c)+cube(42,40,14,c)},
+drop:function(c){return E(32,54,22,6,dk(c,.3))+E(32,53,19,4.2,c)+P('M32 6C32 6 14 28 14 40C14 50 22 56 32 56C42 56 50 50 50 40C50 28 32 6 32 6z',dk(c,.18))+P('M32 8C32 8 16 29 16 40C16 49 23 54 31 54C24 48 24 36 32 8z',c)+E(24,40,3,8,'#fff',15,'opacity=".5"')},
+toffee:function(){var c='#B8742A';return P('M3 22L16 32L3 42z',lt(c,.2))+P('M61 22L48 32L61 42z',lt(c,.2))+L('M3 22L16 32L3 42M61 22L48 32L61 42','#8A5A20',1)+P('M14 20H50Q54 20 54 24V40Q54 44 50 44H14Q10 44 10 40V24Q10 20 14 20z',c)+P('M14 20H50Q54 20 54 24V30H10V24Q10 20 14 20z',lt(c,.3),'opacity=".6"')+L('M16 26H44','#fff',1.4,'opacity=".6"')+L('M14 38H48','#7A4A18',1.2)},
+hazelnut:function(){return sph(32,40,19,'#A5703F')+P('M14 34C14 18 50 18 50 34C44 28 20 28 14 34z','#6B4A3A')+L('M20 28L22 24M27 26L29 22M34 26L36 22M41 27L42 23','#3E2A1E',1.2)+E(32,48,9,4,'#C9965E','','opacity=".6"')+L('M32 18V10',BR,3)},
+walnut:function(){return E(32,35,21,18,'#B88B54')+E(30,32,17,13,'#D2A872','','opacity=".6"')+L('M32 17C30 26 34 34 32 53','#7A5630',1.6)+L('M18 24C22 30 22 40 18 46M46 24C42 30 42 40 46 46M25 22C27 28 27 40 25 50M39 22C37 28 37 40 39 50','#8E6840',1)+E(22,26,4,2,'#fff',-30,'opacity=".35"')},
+nut:function(c){c=c||'#D9B382';return E(32,34,15,21,dk(c,.32))+E(30,32,13,19,c)+L('M32 15V53',dk(c,.38),1.1,'opacity=".5"')+E(26,23,4,6,'#fff',18,'opacity=".32"')},
+marzipan:function(){var s='';[[22,42,-18,'#E8CB8C'],[42,40,14,'#F0D6A0'],[32,22,0,'#E3C47E']].forEach(function(p){s+=G(E(0,0,13,8,p[3])+E(-2,-2.5,8,4.5,lt(p[3],.4),'','opacity=".6"')+L('M-9 1C-4-4 4-4 9 1','#B8903F',1,'opacity=".5"')+C(0,2,.9,'#9C7430')+C(-4,0,.7,'#9C7430')+C(4,0,.7,'#9C7430'),p[0],p[1],p[2])});return s},
+lavender:function(){var s='';[[20,14,-10],[32,8,0],[44,14,10]].forEach(function(p){var g='';for(var i=0;i<9;i++){var y=i*3.1;g+=E(((i%2)?-3.2:3.2),y,3.4,2.5,i%3===0?'#5C3E8A':'#7B5AB5')}s+=G(g+L('M0 2V34',GR,1.6)+lf(-2,30,-150,.6)+lf(2,32,30,.55),p[0],p[1],p[2])});return s},
+cookie:function(dough){var b=dough?'#EBD09A':'#D9A55B',s=C(32,33,24,dk(b,.35))+C(32,32,23,b)+C(30,30,15,lt(b,.25),'opacity=".5"')+C(32,32,23,'none','stroke="'+dk(b,.3)+'" stroke-width="1.5"');[[22,24],[38,22],[44,36],[28,41],[18,38],[36,47],[31,32]].forEach(function(p){s+=E(p[0],p[1],4,3.2,'#4A2A18',p[0]*3)+E(p[0]-1,p[1]-1,1.6,1,'#8A5A3C')});return s+L('M12 30L18 32M44 24L50 28M24 50L28 54',dk(b,.35),1)},
+leaf:function(c){return lf(8,52,-48,1.7,c)+lf(24,56,-18,1.55,dk(c,.12))},
+tea:function(){return E(32,52,24,6,'#C9C2B2')+E(32,50,20,4.4,'#E6E1D4')+P('M14 28H50C50 42 44 50 32 50C20 50 14 42 14 28z','#F4F0E6')+P('M14 28H50C50 34 48 40 46 44C38 50 24 50 18 44C16 40 14 34 14 28z','#D9D3C2','opacity=".5"')+E(32,28,18,4.5,'#7A3A14')+E(28,27.5,8,1.6,'#B9743A','','opacity=".7"')+P('M50 31C60 31 60 44 49 44','none','stroke="#E6E1D4" stroke-width="3.2" stroke-linecap="round"')+L('M24 20C20 14 28 12 24 6M33 20C29 14 37 12 33 6','#8A8A8A',1.4,'opacity=".5"')},
+spice:function(){var s=G(P('M-4-22H4V22Q4 25 0 25T-4 22z','#B5712F')+L('M-1-21V22','#D9954F',1.2)+E(0,-22,4,1.8,'#7A4A18')+L('M-2.5-22C-1-23 1-21 2.5-22','#4A2A18',.8),18,30,25)+G(P('M-4-20H4V20Q4 23 0 23T-4 20z','#C3803A')+L('M1-19V20','#E0A862',1.2)+E(0,-20,4,1.8,'#8A5A20'),28,28,48);for(var i=0;i<8;i++){s+=G(E(0,-8.5,4.2,8.5,'#7A3A14')+E(0,-12,1.4,3.2,'#3E1E0A')+L('M0-4V-14','#A8602A',.8),46,44,i*45)}return s+C(46,44,4.2,'#4A2410')+C(46,44,1.6,'#B87840')},
+clove:function(){var s='';[[20,12,-20],[34,10,8],[46,16,30]].forEach(function(p){s+=G(P('M-1.8 5L1.8 5L1 40L-1 40z','#4A2A18')+L('M0 6V38','#7A4A2A',.8)+C(0,0,5.4,'#5E3A20')+C(-1,-1,3,'#8A5A3A','','opacity=".7"')+P('M-5 2L-8-3L-3-1zM5 2L8-3L3-1zM-2.5-4L0-9L2.5-4z','#6E4426')+L('M-3 1C-1 3 1 3 3 1','#3E2A1E',1),p[0],p[1],p[2])});return s},
+starfruit:function(){var s=P(star(32,33,27,17,5),'#E3D645','stroke="#C2B02A" stroke-width="5" stroke-linejoin="round"')+P(star(32,33,24,15,5),'#EDE26A','stroke="#EDE26A" stroke-width="3" stroke-linejoin="round"')+P(star(32,33,15,9,5),'#F7F1A8','stroke="#F7F1A8" stroke-width="2" stroke-linejoin="round"');for(var i=0;i<5;i++){var a=(i*72+36)*Math.PI/180;s+=E(32+8*Math.sin(a),33-8*Math.cos(a),1.3,2.4,'#8A7A2A',i*72+36)}return s+C(32,33,2,'#fff','opacity=".6"')+L('M32 33L32 12M32 33L55 29M32 33L47 52','#C2B02A',.8,'opacity=".6"')},
+honey:function(){var s=hex(22,22,12,'#E9A12A')+hex(42,22,12,'#F2B84A')+hex(32,39,12,'#D88A1C');return s+P('M24 54C24 54 18 61 24 63C30 65 32 59 24 54z','#E39B25')+E(21,60,1.2,2,'#fff',20,'opacity=".6"')+P('M44 52C44 52 40 57 44 59C48 61 49 56 44 52z','#F2B84A')},
+jar:function(c){return P('M16 20H48V54Q48 58 44 58H20Q16 58 16 54z','#E4EEF0')+P('M17 28H47V54Q47 57 44 57H20Q17 57 17 54z',c)+P('M17 28H47V36H17z',lt(c,.25),'opacity=".5"')+P('M14 10H50Q52 10 52 12V20H12V12Q12 10 14 10z','#7E2A1C')+L('M20 11V19M26 11V19M32 11V19M38 11V19M44 11V19','#C45A44',1.2)+P('M21 36H43V50H21z','#FBF6E9')+L('M25 41H39M25 45H36','#6B4A3A',1)+L('M20 24V54','#fff',2,'opacity=".6"')+P('M16 20H48V54Q48 58 44 58H20Q16 58 16 54z','none','stroke="#7C8A92" stroke-width="1.2"')},
+liqueur:function(){return P('M18 8H46L40 34C39 38 36 40 32 40C28 40 25 38 24 34z','#EAF2F4')+P('M21 17H43L38.6 33C37.7 36 35.6 37.5 32 37.5C28.4 37.5 26.3 36 25.4 33z','#9E1B32')+P('M21 17H43L42 21H22z','#C2354D','opacity=".6"')+L('M32 40V54','#7C8A92',2.2)+E(32,56,11,3.2,'#C9D2D6')+L('M24 12L28 32','#fff',1.8,'opacity=".7"')+P('M18 8H46L40 34C39 38 36 40 32 40C28 40 25 38 24 34z','none','stroke="#7C8A92" stroke-width="1.2"')},
+brulee:function(){return P('M10 30H54L50 53C49.5 56 48 57 45 57H19C16 57 14.5 56 14 53z','#F4F1EA')+P('M10 30H54L52 40H12z','#E4DED0','opacity=".5"')+L('M20 36L22 54M32 37V56M44 36L42 54','#CFC8B6',1)+E(32,30,22,6.4,'#E4DED0')+E(32,30,19,5,'#D9A44A')+E(32,29.4,19,4.2,'#C9791E')+E(26,29,8,1.6,'#F2B04A','','opacity=".85"')+L('M18 31L24 30M36 28L44 30M30 32L38 32','#7A4A10',.9)+P('M10 30H54L50 53C49.5 56 48 57 45 57H19C16 57 14.5 56 14 53z','none','stroke="#BDB6A4" stroke-width="1.2"')},
+souffle:function(){return P('M12 36H52L49 56C48.5 58 47.5 59 45 59H19C16.5 59 15.5 58 15 56z','#F4F1EA')+L('M21 40L23 56M32 41V58M43 40L41 56','#CFC8B6',1)+P('M12 36C8 18 26 12 32 17C38 12 56 18 52 36z','#8A5A33')+P('M20 22C24 16 28 17 30 20','none','stroke="#C79566" stroke-width="2" stroke-linecap="round"')+E(40,26,8,4,'#5E3A20','','opacity=".5"')+C(26,20,.9,'#3E2A1E')+C(36,23,.9,'#3E2A1E')+C(44,28,.9,'#3E2A1E')+L('M34 12C34 8 36 6 39 5',BR,1.6)+sph(34,13,5,'#B3202F')+P('M12 36H52','none','stroke="#BDB6A4" stroke-width="1.2"')},
+cane:function(){var s='';[[20,30,-14,'#8A9A3A'],[32,30,0,'#7B3F5A'],[44,30,14,'#8A9A3A']].forEach(function(p){s+=G(P('M-4-26H4V26H-4z',p[3])+P('M0-26H4V26H0z',dk(p[3],.22),'opacity=".6"')+L('M-4-14H4M-4-2H4M-4 10H4M-4 21H4',dk(p[3],.4),1.4)+L('M-2-24V24','#fff',.9,'opacity=".3"'),p[0],p[1],p[2])});return s+lf(32,8,-110,1,'#5E8E44')+lf(32,8,-70,1,'#4F7A3A')},
+lemondrop:function(){var s='',c='#F2D03A';[[20,42,9],[42,42,9],[32,22,10]].forEach(function(p,i){s+=sph(p[0],p[1],p[2]+5,c);for(var k=0;k<14;k++){var a=k*2.4+i,r=(k%5)*2.4;s+=C(p[0]+r*Math.cos(a)-2,p[1]+r*Math.sin(a)-2,.7,'#fff','opacity=".85"')}});return s},
+rum:function(){return P('M21 17H43L40 53Q39.5 57 35 57H29Q24.5 57 24 53z','#EADBC2')+P('M23 29H41L39 53Q38.5 56 35 56H29Q25.5 56 25 53z','#C47A24')+P('M23 29H41L40 39H24z',lt('#C47A24',.4),'opacity=".55"')+L('M21 17H43L40 53Q39.5 57 35 57H29Q24.5 57 24 53z','none','stroke="#8A5A20" stroke-width="1.2"')+L('M27 32V50M37 32V50','#8A5A20',.8,'opacity=".35"')+E(32,17,11,2.2,'#D9A862')},
+cottoncandy:function(){var c='#F6A3C6';return P('M26 44L32 61L38 44z','#F4F1EA')+L('M28 49L36 49M29.5 54L34.5 54','#E58AA0',1.2)+sph(22,34,10,c)+sph(42,34,10,c)+sph(32,22,12,lt(c,.12))+sph(32,35,11,c)+L('M24 24C28 18 34 18 38 22M20 36C24 32 28 34 30 38M36 34C40 32 44 34 46 38','#fff',1.2,'opacity=".55"')},
+bean:function(){return '<use href="#bean" x="9" y="9" width="46" height="46" fill="#5E3A20"/>'}
+};
+function iconFor(t){
+ t=t.toLowerCase();var m=function(r){return r.test(t)};
+ if(m(/cotton candy|candy floss/))return IC.cottoncandy();
+ if(m(/jam/)){return IC.jar(m(/apple/)?'#D9902B':m(/raspberr/)?'#B8203F':m(/blueberr/)?'#3B3A7A':'#A8283F')}
+ if(m(/liqueur|liquor|wine/))return IC.liqueur();
+ if(m(/br[uû]l[eé]e/))return IC.brulee();
+ if(m(/souffl/))return IC.souffle();
+ if(m(/clove/))return IC.clove();
+ if(m(/star ?fruit/))return IC.starfruit();
+ if(m(/honey/))return IC.honey();
+ if(m(/sugar cane/))return IC.cane();
+ if(m(/lemon drop/))return IC.lemondrop();
+ if(m(/strawberr/))return IC.straw();
+ if(m(/cranberr|currant/))return IC.currant('#B3202F');
+ if(m(/gooseberr/))return IC.gooseberry();
+ if(m(/golden berr/))return IC.physalis();
+ if(m(/blueberr/))return IC.blue();
+ if(m(/red berr/))return IC.berries('#C2255C');
+ if(m(/blackberr/))return IC.berries('#2E1B3A');
+ if(m(/raspberr/))return IC.berries('#C2255C');
+ if(m(/cloudberr/))return IC.berries('#E39B2D');
+ if(m(/berr/))return IC.berries('#7A2A52');
+ if(m(/cherr/))return IC.cherry('#B3202F');
+ if(m(/yellow plum/))return IC.plum('#E6B93A');
+ if(m(/red plum/))return IC.plum('#A8283F');
+ if(m(/prune/))return IC.plum('#3B2436');
+ if(m(/plum/))return IC.plum('#5B2A4E');
+ if(m(/grape/))return IC.grapes('#4A2C5E');
+ if(m(/fig/))return IC.fig('#5A2E3A');
+ if(m(/raisin/))return IC.raisin();
+ if(m(/rhubarb/))return IC.rhubarb();
+ if(m(/lavender/))return IC.lavender();
+ if(m(/blossom/))return IC.flower('#F2B66B',6);
+ if(m(/hibiscus/))return IC.flower('#D43A5A',5,'#F2C94C');
+ if(m(/violet|iris/))return IC.flower('#7B5AB5',5);
+ if(m(/rose/))return IC.rose('#E58AA0');
+ if(m(/jasmine|floral/))return IC.flower('#F4EFE2',6);
+ if(m(/lemon/))return IC.citrus('#F2D03A','#E0B81E');
+ if(m(/orange/))return IC.citrus('#F08A24','#D96F10');
+ if(m(/citrus/))return IC.citrus('#F4B63A','#E39A1E');
+ if(m(/watermelon/))return IC.slice('#2E7D32','#F3F7E0','#EF5360','#2B1A14');
+ if(m(/melon/))return IC.slice('#7FAE56','#E8F2C8','#BFE08A','#F3EBD0');
+ if(m(/guava/))return IC.guava();
+ if(m(/pineapple/))return IC.pine();
+ if(m(/banana/))return IC.banana();
+ if(m(/pear/))return IC.pear('#C9D56A');
+ if(m(/stone fruit/))return IC.stone('#E8946A');
+ if(m(/apricot/))return IC.stone('#F2A04A');
+ if(m(/peach/))return IC.stone('#F4A58A');
+ if(m(/apple/))return IC.apple('#C73E3E');
+ if(m(/jujube/))return IC.jujube();
+ if(m(/white chocolate/))return IC.choc('#EADBB8');
+ if(m(/dark chocolate/))return IC.choc('#3B1710');
+ if(m(/chocolate|fudge/))return IC.choc('#6B3A22');
+ if(m(/cacao|cocoa/))return IC.cacao();
+ if(m(/nougat/))return IC.nougat();
+ if(m(/vanilla/))return IC.vanilla();
+ if(m(/brown sugar/))return IC.cube('#C79A62');
+ if(m(/sugar|sweetness/))return IC.cube('#F3EBD8');
+ if(m(/toffee/))return IC.toffee();
+ if(m(/\brum\b/))return IC.rum();
+ if(m(/caramel|butterscotch|syrup/))return IC.drop(m(/butterscotch/)?'#E0A02E':'#C47A24');
+ if(m(/walnut/))return IC.walnut();
+ if(m(/hazelnut/))return IC.hazelnut();
+ if(m(/almond|macadamia|cashew|pistachio/))return IC.nut();
+ if(m(/marzipan/))return IC.marzipan();
+ if(m(/dough/))return IC.cookie(true);
+ if(m(/cookie/))return IC.cookie(false);
+ if(m(/black tea/))return IC.tea();
+ if(m(/tea/))return IC.leaf('#6E7F3A');
+ if(m(/spice/))return IC.spice();
+ return IC.bean();
+}
+
+function wrap(s,max,maxLines){
+ var w=s.split(' '),lines=[],cur='';
+ w.forEach(function(x){if(cur&&(cur+' '+x).length>max){lines.push(cur);cur=x}else{cur=cur?cur+' '+x:x}});
+ if(cur)lines.push(cur);
+ if(lines.length>maxLines){var rest=lines.slice(maxLines-1).join(' ');lines=lines.slice(0,maxLines-1);lines.push(rest.length>max+2?rest.slice(0,max)+'…':rest)}
+ return lines;
+}
+
+function bagSVG(c){
+ var col=BAG[c.fam][0],dk=BAG[c.fam][1];
+ var lines=wrap(c.n,13,3);
+ var nameY=228,lh=26;
+ var oy=nameY+(lines.length-1)*lh+26;
+ var s='<svg viewBox="0 0 320 456" role="img" aria-label="Illustrated bag of '+esc(c.n)+' from '+esc(c.r)+'">';
+ s+='<g><path class="steam" d="M118 42c-12-10 10-16 0-30"/><path class="steam" d="M160 38c-12-10 10-16 0-30"/><path class="steam" d="M202 42c-12-10 10-16 0-30"/></g>';
+ s+='<ellipse cx="160" cy="440" rx="124" ry="9" fill="#3B1710" opacity=".14"/>';
+ s+='<path d="M48 70h224l10 356c-62 14-182 14-244 0z" fill="'+col+'"/>';
+ s+='<path d="M72 80v340M248 80v340" stroke="'+dk+'" stroke-width="2" opacity=".35"/>';
+ s+='<rect x="48" y="58" width="224" height="24" fill="'+dk+'"/>';
+ for(var i=0;i<28;i++){s+='<path d="M'+(56+i*8)+' 62v16" stroke="#F6EEDC" stroke-width="1.2" opacity=".35"/>'}
+ s+='<rect x="76" y="114" width="168" height="270" rx="3" fill="#F6EEDC"/>';
+ s+='<rect x="83" y="121" width="154" height="256" fill="none" stroke="'+col+'" stroke-width="1.5"/>';
+ s+='<text class="t-m" x="160" y="146" text-anchor="middle" font-size="10.5" letter-spacing="1.6" fill="'+col+'">'+esc(c.r.toUpperCase().slice(0,24))+'</text>';
+ s+='<path d="M104 156h112" stroke="'+col+'" stroke-width="1.2"/>';
+ for(var b=0;b<5;b++){var on=b===c.start;s+='<use href="#bean" x="'+(104+b*22)+'" y="166" width="18" height="18" fill="'+ROAST[b].c+'" opacity="'+(on?1:.28)+'"/>'}
+ s+='<path d="M'+(113+c.start*22)+' 190l-4 6h8z" fill="'+col+'"/>';
+ lines.forEach(function(l,i){s+='<text class="t-d" x="160" y="'+(nameY+i*lh)+'" text-anchor="middle" font-size="22" fill="'+dk+'">'+esc(l)+'</text>'});
+ s+='<text class="t-s" x="160" y="'+oy+'" text-anchor="middle" font-size="12.5" fill="#6B4A3A">'+esc(c.o.length>30?c.o.slice(0,29)+'…':c.o)+'</text>';
+ s+='<text class="t-m" x="160" y="'+(oy+18)+'" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="'+col+'">'+esc(c.p.toUpperCase().slice(0,30))+'</text>';
+ var sc={tried:'#7E2A1C',predicted:'#3F5B4A',unknown:'#6B4A3A'}[c.st];
+ var sw=STATUS[c.st].length*8.4+20;
+ s+='<g transform="translate(160 352) rotate(-5)"><rect x="'+(-sw/2)+'" y="-12" width="'+sw+'" height="24" rx="3" fill="#F6EEDC" stroke="'+sc+'" stroke-width="2"'+(c.st==='predicted'?' stroke-dasharray="5 3"':c.st==='unknown'?' stroke-dasharray="2 3"':'')+'/><text class="t-m" x="0" y="4.5" text-anchor="middle" font-size="12" letter-spacing="2" fill="'+sc+'">'+STATUS[c.st].toUpperCase()+'</text></g>';
+ s+='<circle cx="240" cy="118" r="20" fill="'+dk+'" stroke="#F6EEDC" stroke-width="3"/>';
+ s+='<text class="t-d" x="240" y="124" text-anchor="middle" font-size="'+(c.id>9?15:18)+'" fill="#F6EEDC">'+c.id+'</text>';
+ s+='</svg>';
+ return s;
+}
+
+function miniBag(c){var b=BAG[c.fam];return '<svg viewBox="0 0 28 34" aria-hidden="true"><path d="M3 6h22l1 26H2z" fill="'+b[0]+'"/><rect x="3" y="3" width="22" height="4" fill="'+b[1]+'"/><rect x="7" y="14" width="14" height="12" fill="#F6EEDC"/></svg>'}
+function beanSVG(col){return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bean" fill="'+col+'"/></svg>'}
+
+var PH={};["el-silencio", "cgle-potosi", "creme-brulee", "dukamo", "las-lajas", "trujillo", "hambela-decaf", "wild-castillo", "daterra-sundrop", "yunyun", "lost-shoe", "el-triunfo", "mitondo", "las-perlitas", "gracenote-alpha", "sheka", "zongolica", "blueberry-pie", "nap-queen", "nibo", "blooming-hearts", "nest-estate", "svea", "boa-esperanca", "la-condesa", "gikirima", "finca-la-riviera", "las-nubes", "zarza", "mellan", "las-brisas", "leijon", "misty-valley-espresso", "cream-donut", "city-limits", "karana", "finca-la-senda-cm", "berry-blues", "daterra-reserve-lowcaf", "atlas-coffee", "quebraditas", "himalaya-maragogype", "el-vergel-decaf", "decaf-balanced", "blackberry-dust", "elemental-coffee", "a-drop-of-science", "finca-la-senda-nch", "costa-rica-volcan", "gran-dia", "sidra-anaya"].forEach(function(s){PH[s]=1});
+window.__noPhoto=function(){
+ var b=document.getElementById('bag');if(b)b.innerHTML=bagSVG(COF[cur]);
+ var cp=document.getElementById('cap');if(cp)cp.textContent='Photo not found, showing the illustrated bag';
+};
+function pad(n){return n<10?'0'+n:''+n}
+var mode='photo';try{mode=localStorage.getItem('bdMode')||'photo'}catch(e){}
+var cur=0,ri=1,si=1,left=0,tick=null,running=false,filt='all',query='';
+var rEl=$('roasts'),sEl=$('sizes'),listEl=$('list');
+
+ROAST.forEach(function(r,i){
+ var b=document.createElement('button');b.type='button';b.className='rb';b.innerHTML=beanSVG(r.c)+r.n;
+ b.onclick=function(){ri=i;resetT();draw()};rEl.appendChild(b);
+});
+SIZES.forEach(function(s,i){
+ var b=document.createElement('button');b.type='button';b.className='sb';b.innerHTML=s.w+' g<small>'+s.d+' g coffee</small>';
+ b.onclick=function(){si=i;draw()};sEl.appendChild(b);
+});
+$('scalerow').innerHTML=ROAST.map(function(r){return '<div>'+beanSVG(r.c)+'<b>'+r.n+'</b>'+r.t+' °C<br>'+r.g+'</div>'}).join('');
+$('rreset').onclick=function(){ri=COF[cur].start;resetT();draw()};
+
+var CNT={all:COF.length,tried:0,predicted:0,unknown:0};
+COF.forEach(function(c){CNT[c.st]++});
+var chipEl=$('chips');
+[['all','All'],['tried','Tried'],['predicted','Predicted'],['unknown','Unknown']].forEach(function(f){
+ var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.f=f[0];b.textContent=f[1]+' '+CNT[f[0]];
+ b.onclick=function(){filt=f[0];buildList()};chipEl.appendChild(b);
+});
+$('q').addEventListener('input',function(){query=this.value.toLowerCase().trim();buildList()});
+
+function buildList(){
+ Array.prototype.forEach.call(chipEl.children,function(b){b.setAttribute('aria-pressed',b.dataset.f===filt?'true':'false')});
+ var shown=COF.filter(function(c){
+  if(filt!=='all'&&c.st!==filt)return false;
+  if(!query)return true;
+  return (c.n+' '+c.r+' '+c.o+' '+c.p+' '+c.notes.join(' ')).toLowerCase().indexOf(query)>-1;
+ });
+ listEl.innerHTML='';
+ if(!shown.length){var e=document.createElement('p');e.className='empty';e.textContent='No coffee matches. Clear the search or pick another filter.';listEl.appendChild(e)}
+ shown.forEach(function(c){
+  var i=COF.indexOf(c);
+  var b=document.createElement('button');b.type='button';b.className='row';b.dataset.i=i;
+  b.innerHTML=(PH[c.slug]?'<img class="th" src="img/'+c.slug+'.webp" alt="" loading="lazy" onerror="this.remove()">':miniBag(c))+'<span><span class="n">'+esc(c.n)+'</span><span class="m">'+esc(c.r)+' · '+esc(c.o)+'</span></span><span style="text-align:right"><span class="no">No. '+c.id+'</span><br><span class="stamp '+c.st+'">'+STATUS[c.st]+'</span></span>';
+  b.setAttribute('aria-pressed',i===cur?'true':'false');
+  b.onclick=function(){select(i)};
+  listEl.appendChild(b);
+ });
+ $('count').textContent=shown.length+' of '+COF.length;
+}
+
+function fmt(x){var m=Math.floor(x/60),s=x%60;return m+':'+(s<10?'0':'')+s}
+function ringSet(frac){$('arc').setAttribute('stroke-dashoffset',(289.03*(1-frac)).toFixed(2))}
+function resetT(){clearInterval(tick);running=false;$('go').textContent='Start steep';$('msg').textContent='';$('clock').textContent=fmt(ROAST[ri].s);ringSet(1)}
+
+function select(i){
+ cur=i;ri=COF[i].start;resetT();draw();drawArt();
+ Array.prototype.forEach.call(listEl.querySelectorAll('.row'),function(r){r.setAttribute('aria-pressed',+r.dataset.i===i?'true':'false')});
+}
+
+function draw(){
+ var c=COF[cur],r=ROAST[ri],s=SIZES[si];
+ Array.prototype.forEach.call(rEl.children,function(e,i){e.setAttribute('aria-pressed',i===ri?'true':'false')});
+ Array.prototype.forEach.call(sEl.children,function(e,i){e.setAttribute('aria-pressed',i===si?'true':'false')});
+ $('bName').textContent=c.n;
+ $('bRoaster').textContent=c.r;
+ $('bOrigin').textContent=c.o+' · '+c.p;
+ (function(){
+   var rc=ROASTER_CC[c.r],ocs=originCountries(c.o),cards='';
+   if(rc){cards+='<div class="patchCard">'+patchSvg(rc,false)+'</div>';}
+   ocs.forEach(function(oc){cards+='<div class="patchCard">'+patchSvg(oc,true)+'</div>';});
+   var row=$('patchRow');
+   if(row){row.innerHTML=cards||'<p class="pnone">No origin on file to badge yet.</p>';}
+ })();
+ $('bAim').textContent=c.notes.length?'Aiming for '+c.notes.map(function(n){return n.toLowerCase()}).join(', ')+'.':'No tasting notes on file for this one.';
+ var st=$('bStamp');st.className='stamp '+c.st;st.textContent=STATUS[c.st]+' · No. '+c.id;
+ var sug=ROAST[c.start].n;
+ $('rnote').textContent=(ri===c.start?'Suggested start: ':'Suggested: ')+sug+(c.stated?' (stated on the bag or listing)':' (my guess)');
+ $('rreset').hidden=ri===c.start;
+ $('dose').textContent=s.d+' g';$('water').textContent=s.w+' g';$('line').textContent=s.l;
+ var tg=TESTED[c.slug]&&ri===c.start?TESTED[c.slug]:null;
+ $('grind').textContent=tg||r.g;$('grindn').textContent=tg?'Tested on your grinder':'3 clicks per number';
+ $('bloom').textContent=(s.d*2)+' g';
+ $('temp').textContent=r.t+' °C';$('tempf').textContent=Math.round(r.t*9/5+32)+' °F';
+ $('mk').style.left=((r.t-93)/6*100)+'%';
+ if(!running)$('clock').textContent=fmt(r.s);
+}
+
+function drawArt(){
+ var c=COF[cur];
+ var hasP=!!PH[c.slug],usePhoto=hasP&&mode==='photo';
+ $('bag').innerHTML=usePhoto?'<img class="photo" src="img/'+c.slug+'.webp" alt="Photo of the '+esc(c.n)+' bag from '+esc(c.r)+'" onerror="window.__noPhoto()">':bagSVG(c);
+ $('mP').setAttribute('aria-pressed',usePhoto?'true':'false');$('mI').setAttribute('aria-pressed',usePhoto?'false':'true');
+ $('cap').textContent=usePhoto?'Photo of the real bag':hasP?'Illustrated bag, not the roaster\'s real packaging':'No photo yet, so this is an illustrated bag';
+ $('bTag').textContent=c.tag?c.tag:c.r;
+ var box=$('notesBox');
+ if(!c.notes.length){box.className='';box.innerHTML='<p class="nonote">'+(c.id===28?'No fruit notes listed for this one. It is a dark roast with 30% robusta.':'There are no notes on the label, so there is nothing to illustrate yet.')+'</p>';return}
+ box.className='notes';
+ box.innerHTML=c.notes.map(function(n){return '<div class="note"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(35 32 32)"><g filter="url(#pencil)"><g transform="rotate(-35 32 32)">'+iconFor(n)+'</g></g></g></svg><span>'+esc(cap(n))+'</span></div>'}).join('');
+}
+
+$('mP').onclick=function(){mode='photo';try{localStorage.setItem('bdMode',mode)}catch(e){}drawArt()};
+$('mI').onclick=function(){mode='art';try{localStorage.setItem('bdMode',mode)}catch(e){}drawArt()};
+var AC=null,sndOn=true;
+try{if(localStorage.getItem('bdSnd')==='off')sndOn=false}catch(e){}
+function getAC(){
+ try{if(!AC){var K=window.AudioContext||window.webkitAudioContext;if(K)AC=new K()}
+  if(AC&&AC.state==='suspended')AC.resume();}catch(e){AC=null}
+ return AC;
+}
+// A light, bouncing music-box jingle: a rippling broken-chord figure (the
+// "trout swimming" shape from the famous Schubert tune the Samsung chime borrows
+// from) that settles into one warm, resolved chord. About 3.1 s.
+// This is an original phrase built in that spirit, not a transcription — I can't
+// confirm an exact note-for-note match of either reference recording by ear.
+function chime(ctx,t0,dest){
+ dest=dest||ctx.destination;
+ var master=ctx.createGain();master.gain.value=0.3;master.connect(dest);
+ function bell(f,t,len,vol){
+  [[1,1],[2,.3],[3,.12],[4,.05]].forEach(function(h){
+   var o=ctx.createOscillator(),g=ctx.createGain();
+   o.type='sine';o.frequency.value=f*h[0];
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.linearRampToValueAtTime(vol*h[1],t+0.006);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+len/Math.sqrt(h[0]));
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+len+0.05);
+  });
+ }
+ var D5=587.33,E5=659.25,Fs5=739.99,G5=783.99,A5=880,B5=987.77,
+     D6=1174.66,Fs6=1479.98,A6=1760;
+ // the ripple: a bouncy broken-chord figure, up then down, like water
+ [[D5,0.00,.16],[Fs5,0.085,.16],[A5,0.17,.16],[D6,0.255,.22],
+  [A5,0.40,.14],[Fs5,0.485,.14],[D5,0.57,.16],
+  [E5,0.70,.13],[Fs5,0.79,.13],[G5,0.88,.15],[Fs5,1.00,.16],[D5,1.12,.18]]
+  .forEach(function(n){bell(n[0],t0+n[1],n[2],0.5)});
+ // a small cheerful lift, then settle into the resolved chord
+ bell(G5,t0+1.42,0.22,0.4);bell(B5,t0+1.42,0.22,0.3);
+ [D5,Fs5,A5,D6].forEach(function(f){bell(f,t0+1.68,1.9,0.42)});
+ bell(Fs6,t0+1.78,1.5,0.16);
+ [[A6,2.25,.4,.11],[D6*2,2.55,.4,.09],[Fs6,2.85,.45,.09],[A6,3.15,.45,.08]].forEach(function(n){bell(n[0],t0+n[1],n[2],n[3])});
+ return 4.5;
+}
+
+function playChime(){var c=getAC();if(c)try{chime(c,c.currentTime+0.05)}catch(e){}}
+function sndUI(){var b=$('snd');b.setAttribute('aria-pressed',sndOn?'true':'false');b.textContent=sndOn?'Chime on':'Chime off'}
+$('snd').onclick=function(){sndOn=!sndOn;try{localStorage.setItem('bdSnd',sndOn?'on':'off')}catch(e){}sndUI();if(sndOn)getAC()};
+$('prev').onclick=playChime;
+sndUI();
+var endAt=0;
+$('go').onclick=function(){
+ if(running){resetT();return}
+ if(sndOn)getAC();
+ running=true;var total=ROAST[ri].s;left=total;endAt=Date.now()+total*1000;this.textContent='Reset';
+ $('msg').textContent='Bloom, pour, stir, lid on.';
+ tick=setInterval(function(){
+  left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+  $('clock').textContent=fmt(left);ringSet(left/total);
+  if(left<=0){clearInterval(tick);$('msg').textContent='Time. Stir the crust, skim, press slowly, pour at once.';if(sndOn)playChime()}
+ },250);
+};
+
+// Up and down arrows walk the shelf
+document.addEventListener('keydown',function(e){
+ if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ var tg=e.target;if(tg&&(tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'))return;
+ var rows=Array.prototype.slice.call(listEl.querySelectorAll('.row'));if(!rows.length)return;
+ var at=rows.findIndex(function(r){return +r.dataset.i===cur});
+ var nx=e.key==='ArrowDown'?(at<0?0:Math.min(rows.length-1,at+1)):(at<0?0:Math.max(0,at-1));
+ e.preventDefault();
+ var r=rows[nx];select(+r.dataset.i);
+ if(tg&&tg.id==='q'){}else r.focus({preventScroll:true});
+ r.scrollIntoView({block:'nearest'});
+});
+
+buildList();
+select(0);
+
+})();
+</script>
+
+</body></html>
