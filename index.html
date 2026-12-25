@@ -949,7 +949,7 @@ function buildList(){
  shown.forEach(function(c){
   var i=COF.indexOf(c);
   var b=document.createElement('button');b.type='button';b.className='row';b.dataset.i=i;
-  b.innerHTML=(PH[c.slug]?'<img class="th" src="img/'+c.slug+'.webp" alt="" loading="lazy" onerror="this.remove()">':miniBag(c))+'<span><span class="n">'+esc(c.n)+'</span><span class="m">'+esc(c.r)+' · '+esc(c.o)+'</span></span><span style="text-align:right"><span class="no">No. '+c.id+'</span><br><span class="stamp '+c.st+'">'+STATUS[c.st]+'</span></span>';
+  b.innerHTML=(PH[c.slug]?'<img class="th" src="img/'+c.slug+'.webp" alt="" loading="lazy" onerror="window.__noThumb(this,'+i+')">':miniBag(c))+'<span><span class="n">'+esc(c.n)+'</span><span class="m">'+esc(c.r)+' · '+esc(c.o)+'</span></span><span style="text-align:right"><span class="no">No. '+c.id+'</span><br><span class="stamp '+c.st+'">'+STATUS[c.st]+'</span></span>';
   b.setAttribute('aria-pressed',i===cur?'true':'false');
   b.onclick=function(){select(i)};
   listEl.appendChild(b);
@@ -995,6 +995,7 @@ function draw(){
  if(!running)$('clock').textContent=fmt(tTotal());
 }
 
+window.__noThumb=function(img,i){img.outerHTML=miniBag(COF[i])};
 window.__noPhoto=function(){
  $('bag').innerHTML=bagSVG(COF[cur]);$('cap').textContent='Photo not found, showing the illustrated bag';
 };
